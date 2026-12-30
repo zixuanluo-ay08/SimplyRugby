@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rugby Club</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2F5233',
+                        secondary: '#8B4513'
+                    },
+                    borderRadius: {
+                        'none': '0px',
+                        'sm': '2px',
+                        DEFAULT: '4px',
+                        'md': '8px',
+                        'lg': '12px',
+                        'xl': '16px',
+                        '2xl': '20px',
+                        '3xl': '24px',
+                        'full': '9999px',
+                        'button': '4px'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            min-height: 1024px;
+            width: 100%;
+            background-color: #EBEDF0;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        main {
+            background-color: #F5F6F8;
+            min-height: calc(100vh - 64px - 500px - 48px - 64px);
+            padding: 48px 48px;
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+
+        .ability-chart {
+            width: 300px;
+            height: 300px;
+        }
+
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .member-zone {
+            margin-bottom: 32px;
+        }
+
+        .player-charts {
+            margin-bottom: 32px;
+        }
+
+        .match-list {
+            margin-bottom: 32px;
+        }
+    </style>
+</head>
+<body>
+<header class="bg-primary text-white w-full relative z-50">
+    <nav class="flex items-center justify-between px-8 py-4 max-w-[1440px] mx-auto">
+        <button class="mobile-menu hidden text-white text-2xl">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="text-2xl font-['Pacifico']">Simply Rugby</div>
+        <div class="flex items-center space-x-8 nav-items">
+            <a href="#" class="text-white border-b-2 border-white">Home</a>
+            <a href="match_list.html" class="hover:text-gray-300">Matches</a>
+            <a href="team_list.html" class="hover:text-gray-300">Teams</a>
+            <a href="coach_list.html" class="hover:text-gray-300">Coaches</a>
+            <a href="player_list.html" class="hover:text-gray-300">Players</a>
+            <div id="auth-buttons">
+                <a href="./login.html"
+                   class="px-4 py-2 !rounded-button border border-white hover:bg-white hover:text-primary mr-4">Login</a>
+                <a href="./register.html" class="px-4 py-2 !rounded-button bg-white text-primary hover:bg-opacity-90">Sign
+                    Up</a>
+            </div>
+            <div id="user-info" class="hidden relative">
+                <button class="flex items-center space-x-3 text-white hover:text-gray-200 cursor-pointer">
+                    <img id="userAvatar" class="w-10 h-10 rounded-full object-cover" alt="用户头像">
+                    <div>
+                        <p id="userName" class="text-sm font-medium"></p>
+                    </div>
+                    <i class="fas fa-chevron-down text-xs transition-transform duration-200"></i>
+                </button>
+                <div class="absolute right-0 top-full mt-2 w-48 bg-white rounded-lg shadow-lg py-2 hidden z-50"
+                     id="userDropdown">
+                    <div class="px-4 py-2 border-b border-gray-100">
+                        <div class="text-sm text-gray-500">Welcome</div>
+                        <div class="font-medium text-gray-700" id="userRole"></div>
+                    </div>
+                    <a href="home.html" class="flex items-center px-4 py-2 text-gray-700 hover:bg-gray-100">
+                        <i class="fas fa-user mr-2"></i>
+                        <span>Profile</span>
+                    </a>
+                    <button onclick="logout()"
+                            class="flex items-center w-full px-4 py-2 text-gray-700 hover:bg-gray-100">
+                        <i class="fas fa-sign-out-alt mr-2"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+</header>
+<div class="relative h-[500px] mb-0">
+    <div class="absolute inset-0 overflow-hidden">
+        <div class="flex transition-transform duration-500" id="banner">
+            <!-- Banner items will be dynamically inserted here -->
+        </div>
+    </div>
+    <div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex space-x-2" id="banner-dots">
+        <!-- Dots will be dynamically inserted here -->
+    </div>
+</div>
+<div class="bg-yellow-100 p-4 w-full">
+    <div class="max-w-[1440px] mx-auto flex items-center justify-between">
+        <div class="flex items-center space-x-2">
+            <i class="fas fa-bullhorn text-yellow-600"></i>
+            <span class="font-bold whitespace-nowrap flex-shrink-0 leading-none">Latest News:</span>
+            <div class="overflow-hidden flex-1 min-w-0">
+                <div class="animate-marquee whitespace-nowrap leading-none">
+                    <span id="announcement-content" class="truncate inline-block leading-none" title=""></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<main class="py-12 px-12 max-w-[1440px] mx-auto">
+    <div class="mb-8">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold">Latest Matches</h2>
+            <a href="match_list.html" id="loadMoreBtn" class="bg-primary text-white px-4 py-2 !rounded-button hover:bg-opacity-90">
+                <i class="fas fa-plus mr-2"></i>Load More
+            </a>
+        </div>
+        <div class="grid grid-cols-2 gap-8" id="matchList">
+            <!-- Matches will be dynamically inserted here -->
+        </div>
+    </div>
+    <div class="mb-8">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold">Player Show</h2>
+            <a href="player_list.html" class="text-primary hover:underline !rounded-button">
+                Read More <i class="fas fa-arrow-right ml-1"></i>
+            </a>
+                        </div>
+        <div class="grid grid-cols-3 gap-8 player-charts" id="playerCharts">
+            <!-- Player charts will be dynamically inserted here -->
+        </div>
+    </div>
+    <div class="mb-8">
+        <h2 class="text-2xl font-bold mb-6">Member Zone</h2>
+        <div class="grid grid-cols-4 gap-8 member-zone" id="memberZone">
+            <!-- Member cards will be dynamically inserted here -->
+        </div>
+    </div>
+</main>
+<footer class="bg-gray-800 text-white py-8 w-full">
+    <div class="max-w-[1440px] mx-auto px-8">
+        <div class="grid grid-cols-4 gap-8 member-zone">
+            <div>
+                <h3 class="text-lg font-bold mb-4">About Us</h3>
+                <ul class="space-y-2">
+                    <li><a href="#" class="hover:text-gray-300">Club Introduction</a></li>
+                    <li><a href="#" class="hover:text-gray-300">Development History</a></li>
+                    <li><a href="#" class="hover:text-gray-300">News</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="text-lg font-bold mb-4">Member Services</h3>
+                <ul class="space-y-2">
+                    <li><a href="#" class="hover:text-gray-300">Member Benefits</a></li>
+                    <li><a href="#" class="hover:text-gray-300">Membership Application</a></li>
+                    <li><a href="#" class="hover:text-gray-300">Event Registration</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="text-lg font-bold mb-4">Contact Us</h3>
+                <ul class="space-y-2">
+                    <li>Tel: 07700 900100</li>
+                    <li>Email: contact@example.com</li>
+                    <li>Address: Brookfield Park, Birmingham, UK</li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="text-lg font-bold mb-4">Follow Us</h3>
+                <div class="flex space-x-4">
+                    <a href="#" class="hover:text-gray-300"><i class="fab fa-weixin text-2xl"></i></a>
+                    <a href="#" class="hover:text-gray-300"><i class="fab fa-weibo text-2xl"></i></a>
+                    <a href="#" class="hover:text-gray-300"><i class="fab fa-youtube text-2xl"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="border-t border-gray-700 mt-8 pt-8 text-center text-sm">
+            <p>© 2024 Rugby Club. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
+<script>
+    let currentBanner = 0;
+    const bannerElement = document.getElementById('banner');
+
+    // Get advertisement data
+    function fetchBannerData() {
+        $.ajax({
+            url: 'http://localhost:9000/ad/list',
+            method: 'GET',
+            success: function (response) {
+                if (response.code === 200) {
+                    renderBanner(response.data);
+                } else {
+                    console.error('Failed to fetch banner data:', response.message);
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error('Error fetching banner data:', error);
+            }
+        });
+    }
+
+    // Render banner
+    function renderBanner(data) {
+        // Clear existing content
+        bannerElement.innerHTML = '';
+        const dotsContainer = document.getElementById('banner-dots');
+        dotsContainer.innerHTML = '';
+
+        // Sort by sort field
+        data.sort((a, b) => a.sort - b.sort);
+
+        // Add banner items
+        data.forEach((item, index) => {
+            const bannerItem = `
+                <div class="min-w-full h-[500px] relative">
+                    <img src="${item.img}" class="w-full h-full object-cover" alt="${item.title}">
+                    <div class="absolute inset-0 bg-gradient-to-r from-black/50 to-transparent"></div>
+                    <div class="absolute left-20 top-1/2 -translate-y-1/2 text-white banner-text">
+                        <h1 class="text-5xl font-bold mb-4">${item.title}</h1>
+                    </div>
+                </div>
+            `;
+            bannerElement.insertAdjacentHTML('beforeend', bannerItem);
+
+            // Add corresponding dots
+            const dot = `<button class="w-3 h-3 rounded-full bg-white/50 banner-dot" data-index="${index}"></button>`;
+            dotsContainer.insertAdjacentHTML('beforeend', dot);
+        });
+
+        // Rebind events
+        const dots = document.querySelectorAll('.banner-dot');
+        dots.forEach((dot, index) => {
+            dot.addEventListener('click', () => {
+                currentBanner = index;
+                updateBanner();
+            });
+        });
+
+        // Initialize display the first one
+        currentBanner = 0;
+        updateBanner();
+    }
+
+    function updateBanner() {
+        bannerElement.style.transform = `translateX(-${currentBanner * 100}%)`;
+        const dots = document.querySelectorAll('.banner-dot');
+        dots.forEach((dot, index) => {
+            if (index === currentBanner) {
+                dot.classList.add('bg-white');
+                dot.classList.remove('bg-white/50');
+            } else {
+                dot.classList.remove('bg-white');
+                dot.classList.add('bg-white/50');
+            }
+        });
+    }
+
+    // Auto slide
+    function startAutoSlide() {
+        setInterval(() => {
+            const dots = document.querySelectorAll('.banner-dot');
+            if (dots.length > 0) {
+                currentBanner = (currentBanner + 1) % dots.length;
+            updateBanner();
+            }
+        }, 5000);
+    }
+
+    // Get the latest announcement
+    function getLatestAnnouncement() {
+        $.ajax({
+            url: 'http://localhost:9000/announcement/latest',
+            type: 'GET',
+            success: function (response) {
+                if (response.code === 200 && response.data) {
+                    const announcement = response.data;
+                    // Update the announcement content on the page
+                    $('#announcement-content').text(announcement.content).attr('title', announcement.content);
+                } else {
+                    // If there is no announcement or an error occurs
+                    $('#announcement-content').text('No announcement').attr('title', '');
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error('Failed to get the latest announcement:', error);
+                $('#announcement-content').text('Failed to get the latest announcement').attr('title', '');
+            }
+        });
+    }
+
+    // Get chart data
+    function getChartData(player) {
+        if (!player) return [0, 0, 0, 0, 0, 0];
+
+        // Convert the 1-5 range to a 0-10 range
+        const convertValue = (value) => {
+            if (!value) return 0;
+            return (value - 1) * 2.5;
+        };
+
+        return [
+            convertValue(player.passingStandard),
+            convertValue(player.passingSpin),
+            convertValue(player.tacklingFront),
+            convertValue(player.tacklingSide),
+            convertValue(player.kickingDrop),
+            convertValue(player.kickingPunt)
+        ];
+    }
+
+    // Get skill comments
+    function getSkillComment(player, index) {
+        if (!player) return 'Skillful';
+
+        const comments = [
+            player.passingStandardComment || 'Passing standard',
+            player.passingSpinComment || 'Passing spin',
+            player.tacklingFrontComment || 'Front tackling',
+            player.tacklingSideComment || 'Side tackling',
+            player.kickingDropComment || 'Drop kicking',
+            player.kickingPuntComment || 'Punt kicking'
+        ].filter(comment => comment && comment !== '');
+
+        return comments[index] || 'Skillful';
+    }
+
+    // Render player charts
+    function renderPlayerCharts(players) {
+        const container = $('#playerCharts');
+        container.empty();
+
+        if (!Array.isArray(players) || players.length === 0) {
+            container.html('<div class="col-span-3 text-center py-8 text-gray-500">No player data available</div>');
+            return;
+        }
+
+        players.forEach((player, index) => {
+            if (!player) return;
+
+            const playerCard = `
+                <div class="bg-white rounded-lg p-6 shadow-lg">
+                    <div class="flex items-center justify-start mb-6 pl-8">
+                        <img src="${player.avatar}" alt="${player.name}" class="w-24 h-24 rounded-full mr-4">
+                        <div class="text-left">
+                            <div class="flex items-center mb-2">
+                                <span class="text-sm text-gray-500 mr-2">Name:</span>
+                                <h3 class="font-bold text-xl">${player.name}</h3>
+                            </div>
+                            <div class="flex items-center mb-2">
+                                <span class="text-sm text-gray-500 mr-2">Position:</span>
+                                <p class="text-gray-500">${player.position}</p>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="text-sm text-gray-500 mr-2">Team:</span>
+                                <p class="text-gray-500">${player.teamName || 'Not joined team'}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tabs-container">
+                        <div class="flex justify-center space-x-1 mb-6 bg-gray-100 p-1 rounded-lg">
+                            <button class="tab-btn active px-6 py-2 rounded-md text-sm font-medium transition-all duration-200 ease-in-out bg-white text-primary shadow-sm" data-tab="passing">
+                                <i class="fas fa-passport mr-2"></i>Passing
+                            </button>
+                            <button class="tab-btn px-6 py-2 rounded-md text-sm font-medium transition-all duration-200 ease-in-out text-gray-600 hover:text-primary hover:bg-white" data-tab="tackling">
+                                <i class="fas fa-shield-alt mr-2"></i>Tackling
+                            </button>
+                            <button class="tab-btn px-6 py-2 rounded-md text-sm font-medium transition-all duration-200 ease-in-out text-gray-600 hover:text-primary hover:bg-white" data-tab="kicking">
+                                <i class="fas fa-futbol mr-2"></i>Kicking
+                            </button>
+                        </div>
+                        <div class="tab-content">
+                            <div class="tab-pane active" id="passingChart${index}">
+                                <div class="ability-chart h-[250px] w-full" id="passingChartContainer${index}"></div>
+                            </div>
+                            <div class="tab-pane hidden" id="tacklingChart${index}">
+                                <div class="ability-chart h-[250px] w-full" id="tacklingChartContainer${index}"></div>
+                            </div>
+                            <div class="tab-pane hidden" id="kickingChart${index}">
+                                <div class="ability-chart h-[250px] w-full" id="kickingChartContainer${index}"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.append(playerCard);
+
+            // Initialize charts
+            setTimeout(() => {
+                // Passing skills
+                initSkillChart(`passingChartContainer${index}`, {
+                    title: 'Passing Skills',
+                    color: '#2F5233',
+                    indicators: [
+                        {name: 'Standard', max: 5},
+                        {name: 'Spin', max: 5},
+                        {name: 'Pop', max: 5}
+                    ],
+                    values: [
+                        player.passingStandard || 0,
+                        player.passingSpin || 0,
+                        player.passingPop || 0
+                    ]
+                });
+
+                // Tackling skills
+                initSkillChart(`tacklingChartContainer${index}`, {
+                    title: 'Tackling Skills',
+                    color: '#1890FF',
+                    indicators: [
+                        {name: 'Front', max: 5},
+                        {name: 'Rear', max: 5},
+                        {name: 'Side', max: 5},
+                        {name: 'Scrabble', max: 5}
+                    ],
+                    values: [
+                        player.tacklingFront || 0,
+                        player.tacklingRear || 0,
+                        player.tacklingSide || 0,
+                        player.tacklingScrabble || 0
+                    ]
+                });
+
+                // Kicking skills
+                initSkillChart(`kickingChartContainer${index}`, {
+                    title: 'Kicking Skills',
+                    color: '#FA541C',
+                    indicators: [
+                        {name: 'Drop', max: 5},
+                        {name: 'Punt', max: 5},
+                        {name: 'Grubber', max: 5},
+                        {name: 'Goal', max: 5}
+                    ],
+                    values: [
+                        player.kickingDrop || 0,
+                        player.kickingPunt || 0,
+                        player.kickingGrubber || 0,
+                        player.kickingGoal || 0
+                    ]
+                });
+            }, 0);
+        });
+
+        // Add tab page switch event
+        $('.tabs-container').each(function () {
+            const container = $(this);
+            container.find('.tab-btn').click(function () {
+                const tabId = $(this).data('tab');
+                const index = $(this).closest('.tabs-container').index('.tabs-container');
+
+                // Update button status
+                container.find('.tab-btn').removeClass('active bg-white text-primary shadow-sm').addClass('text-gray-600');
+                $(this).removeClass('text-gray-600').addClass('active bg-white text-primary shadow-sm');
+
+                // Update content display
+                container.find('.tab-pane').addClass('hidden');
+                const activePane = container.find(`#${tabId}Chart${index}`);
+                activePane.removeClass('hidden');
+
+                // Re-adjust chart size
+                setTimeout(() => {
+                    const chartId = `${tabId}ChartContainer${index}`;
+                    const chart = echarts.getInstanceByDom(document.getElementById(chartId));
+                    if (chart) {
+                        chart.resize();
+                    }
+                }, 0);
+        });
+    });
+    }
+
+    function initSkillChart(elementId, config) {
+        const chart = echarts.init(document.getElementById(elementId));
+        const option = {
+            tooltip: {
+                trigger: 'item'
+            },
+            radar: {
+                indicator: config.indicators,
+                radius: '65%',
+                splitNumber: 4,
+                axisName: {
+                    color: '#666',
+                    fontSize: 12,
+                    padding: [3, 5]
+                },
+                splitLine: {
+                    lineStyle: {
+                        color: ['#ddd']
+                    }
+                },
+                splitArea: {
+                    show: true,
+                    areaStyle: {
+                        color: ['rgba(250,250,250,0.3)', 'rgba(200,200,200,0.3)']
+                    }
+                },
+                axisLine: {
+                    lineStyle: {
+                        color: '#ddd'
+                    }
+                }
+            },
+            series: [{
+                type: 'radar',
+                data: [{
+                    value: config.values,
+                    name: config.title,
+                    areaStyle: {
+                        color: config.color,
+                        opacity: 0.6
+                    },
+                    lineStyle: {
+                        color: config.color,
+                        width: 2
+                    },
+                    itemStyle: {
+                        color: config.color
+                    }
+                }]
+            }]
+        };
+        chart.setOption(option);
+        return chart;
+    }
+
+    // Get player data and render
+    function loadPlayerData() {
+        $.ajax({
+            url: 'http://localhost:9000/player/random',
+            method: 'GET',
+            success: function (response) {
+                if (response && response.code === 200 && Array.isArray(response.data)) {
+                    renderPlayerCharts(response.data);
+                } else {
+                    console.error('Failed to load player data:', response?.msg || 'Invalid response format');
+                    $('#playerCharts').html('<div class="col-span-3 text-center py-8 text-gray-500">Failed to load player data</div>');
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error('Error fetching player data:', error);
+                $('#playerCharts').html('<div class="col-span-3 text-center py-8 text-gray-500">Error loading player data</div>');
+            }
+        });
+    }
+
+    // Load match data
+    function loadMatches() {
+        // Show loading status
+        const matchList = $('#matchList');
+        matchList.html('<div class="col-span-2 text-center py-8">Loading matches...</div>');
+
+        $.ajax({
+            url: 'http://localhost:9000/match/list',
+            method: 'GET',
+            success: function (response) {
+                if (response && response.code === 200 && response.data) {
+                    renderMatches(response.data);
+                } else {
+                    showError('No match data available');
+                    console.error('Invalid response format:', response);
+                }
+            },
+            error: function (xhr, status, error) {
+                showError('Failed to load matches');
+                console.error('Error fetching match data:', error);
+            }
+        });
+    }
+
+    // Show error information
+    function showError(message) {
+        const matchList = $('#matchList');
+        matchList.html(`
+            <div class="col-span-2 text-center py-8">
+                <div class="text-red-500">${message}</div>
+                <button onclick="loadMatches()" class="mt-4 px-4 py-2 bg-primary text-white rounded-lg hover:bg-opacity-90">
+                    <i class="fas fa-sync-alt mr-2"></i>Retry
+                </button>
+            </div>
+        `);
+    }
+
+    // Render match list
+    function renderMatches(matches) {
+        if (!matches || !Array.isArray(matches)) {
+            showError('Invalid match data format');
+            return;
+        }
+
+        const matchList = $('#matchList');
+        matchList.empty();
+
+        if (matches.length === 0) {
+            matchList.html('<div class="col-span-2 text-center py-8 text-gray-500">No matches found</div>');
+            return;
+        }
+
+        matches.forEach(match => {
+            if (!match || !match.team || !match.opponentTeam) {
+                console.error('Invalid match data:', match);
+                return;
+            }
+
+            const matchItem = `
+                <div class="bg-white rounded-lg p-6 shadow-lg">
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="flex items-center space-x-4">
+                            <img src="${match.team.logo || '/default-team-logo.png'}" alt="${match.team.teamName}" class="w-12 h-12 rounded-full">
+                            <div>
+                                <h3 class="font-bold">${match.team.teamName}</h3>
+                                <p class="text-sm text-gray-500">${match.location === 'home' ? 'Home' : 'Away'}</p>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold">VS</div>
+                            <div class="text-sm text-gray-500">${match.dateOfMatch} ${match.koTime ? match.koTime.split(':').slice(0, 2).join(':') : ''}</div>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <div class="text-right">
+                                <h3 class="font-bold">${match.opponentTeam.teamName}</h3>
+                                <p class="text-sm text-gray-500">${match.location === 'home' ? 'Away' : 'Home'}</p>
+                            </div>
+                            <img src="${match.opponentTeam.logo || '/default-team-logo.png'}" alt="${match.opponentTeam.teamName}" class="w-12 h-12 rounded-full">
+                        </div>
+                    </div>
+                    <div class="border-t pt-4">
+                        <div class="text-sm text-gray-600 text-center">
+                            <span class="font-medium">Venue: </span>
+                            <span>${match.venue || 'N/A'}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            matchList.append(matchItem);
+        });
+    }
+
+    // Load member data
+    function loadMemberData() {
+        $.ajax({
+            url: 'http://localhost:9000/member/random',
+            method: 'GET',
+            success: function (response) {
+                if (response && response.code === 200 && Array.isArray(response.data)) {
+                    renderMembers(response.data);
+                } else {
+                    console.error('Failed to load member data:', response?.msg || 'Invalid response format');
+                    $('#memberZone').html('<div class="col-span-4 text-center py-8 text-gray-500">Failed to load member data</div>');
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error('Error fetching member data:', error);
+                $('#memberZone').html('<div class="col-span-4 text-center py-8 text-gray-500">Error loading member data</div>');
+            }
+        });
+    }
+
+    // Render member cards
+    function renderMembers(members) {
+        const container = $('#memberZone');
+        container.empty();
+
+        if (!Array.isArray(members) || members.length === 0) {
+            container.html('<div class="col-span-4 text-center py-8 text-gray-500">No member data available</div>');
+            return;
+        }
+
+        members.forEach(member => {
+            if (!member) return;
+
+            const memberCard = `
+                <div class="bg-white rounded-lg p-6 shadow-lg">
+                    <div class="text-center mb-4">
+                        <img src="${member.avatar}" alt="${member.name}" class="w-24 h-24 rounded-full mx-auto mb-4">
+                        <h3 class="font-bold">${member.name}</h3>
+                        <p class="text-sm text-gray-500">${member.roleName}</p>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-500">Date of Birth</span>
+                            <span>${member.dateOfBirth}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-500">SRU Number</span>
+                            <span class="text-primary">${member.sruNumber}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-500">Email</span>
+                            <span>${member.email}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.append(memberCard);
+        });
+    }
+
+    // Check user login status
+    function checkLoginStatus() {
+        const token = localStorage.getItem('token');
+        if (!token) {
+            $('#auth-buttons').show();
+            $('#user-info').hide();
+            return;
+        }
+
+        // Get user information
+        $.ajax({
+            url: 'http://localhost:9000/member/info',
+            method: 'GET',
+            headers: {
+                'Authorization': 'Bearer ' + token
+            },
+            success: function (response) {
+                if (response.code === 200) {
+                    const userData = response.data;
+                    // Hide login and register buttons, show user information
+                    $('#auth-buttons').hide();
+                    $('#user-info').show();
+                    // Update user information display
+                    $('#userAvatar').attr('src', userData.avatar || 'https://ai-public.mastergo.com/ai/img_res/9e210ea163e64783ea0cbead8df346d3.jpg');
+                    $('#userName').text(userData.name);
+                    $('#userRole').text(userData.roleName);
+                    $('#dropdownUserName').text(userData.name);
+                } else {
+                    // If information retrieval fails, show login and register buttons
+                    $('#auth-buttons').show();
+                    $('#user-info').hide();
+                    // Clear possibly expired token
+                    localStorage.removeItem('token');
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error('Error fetching user info:', error);
+                if (xhr.status === 401) {
+                    // Token expired or invalid, clear token and show login button
+                    localStorage.removeItem('token');
+                    $('#auth-buttons').show();
+                    $('#user-info').hide();
+                }
+            }
+        });
+    }
+
+    // Logout function
+    function logout() {
+        Swal.fire({
+            title: 'Confirm Logout',
+            text: 'Are you sure you want to logout?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#006847',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, logout',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Delete local token
+                localStorage.removeItem('token');
+
+                // Show logout success prompt
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Logged Out',
+                    text: 'You have been successfully logged out',
+                    showConfirmButton: false,
+                    timer: 1500,
+                    willClose: () => {
+                        window.location.reload();
+                    }
+                });
+            }
+        });
+    }
+
+    // Get data after page loading
+    $(document).ready(function () {
+        // User information dropdown menu switch
+        $('#user-info button').click(function (e) {
+            e.stopPropagation();
+            const dropdown = $('#userDropdown');
+            const arrow = $(this).find('i.fa-chevron-down');
+
+            dropdown.toggleClass('hidden');
+            arrow.toggleClass('rotate-180');
+        });
+
+        // Click other parts of the page to close the dropdown menu
+        $(document).click(function () {
+            $('#userDropdown').addClass('hidden');
+            $('#user-info button i.fa-chevron-down').removeClass('rotate-180');
+        });
+
+        // Prevent dropdown menu internal click event bubbling
+        $('#userDropdown').click(function (e) {
+            e.stopPropagation();
+        });
+
+        checkLoginStatus();
+        fetchBannerData();
+        startAutoSlide();
+        loadMatches();
+        getLatestAnnouncement();
+        loadPlayerData();
+        loadMemberData();
+
+        // Refresh announcement every minute
+        setInterval(getLatestAnnouncement, 60000);
+    });
+</script>
+</body>
+</html>

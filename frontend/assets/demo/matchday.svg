@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 720" width="1800" height="720" role="img">
+<title>Match day</title>
+<defs>
+<linearGradient id="bg"><stop stop-color="#123b33"/><stop offset="1" stop-color="#29a17f"/></linearGradient>
+<linearGradient id="shade"><stop stop-color="#041722" stop-opacity=".64"/><stop offset=".72" stop-color="#041722" stop-opacity="0"/></linearGradient>
+<linearGradient id="leather" x2=".25" y2="1"><stop stop-color="#ffffff"/><stop offset=".55" stop-color="#f5f3da"/><stop offset="1" stop-color="#c6ccb6"/></linearGradient>
+</defs>
+<rect width="1800" height="720" fill="url(#bg)"/>
+<g opacity=".13" fill="none" stroke="#c7f6b9" stroke-width="2"><circle cx="1350" cy="360" r="180"/><circle cx="1350" cy="360" r="214"/><circle cx="1350" cy="360" r="248"/><circle cx="1350" cy="360" r="282"/><circle cx="1350" cy="360" r="316"/><circle cx="1350" cy="360" r="350"/><circle cx="1350" cy="360" r="384"/><circle cx="1350" cy="360" r="418"/><circle cx="1350" cy="360" r="452"/><circle cx="1350" cy="360" r="486"/><circle cx="1350" cy="360" r="520"/><circle cx="1350" cy="360" r="554"/><circle cx="1350" cy="360" r="588"/><circle cx="1350" cy="360" r="622"/><circle cx="1350" cy="360" r="656"/><circle cx="1350" cy="360" r="690"/><circle cx="1350" cy="360" r="724"/></g>
+
+<path d="M0 645 1800 57V247L0 684Z" fill="#59df9c" opacity=".45"/>
+<path d="M0 650 1800 327V387L0 679Z" fill="#dbfc91" opacity=".8"/>
+<circle cx="1350" cy="360" r="258" fill="#dbfc91"/>
+<g transform="translate(1350 360) rotate(-32)">
+<ellipse cy="24" rx="335" ry="171" fill="#092e32" opacity=".25"/>
+<path d="M-350 0C-242 -228 242 -228 350 0C242 228 -242 228 -350 0Z" fill="url(#leather)" stroke="#092e32" stroke-width="8"/>
+<path d="M-272 -89Q-214 -6 -265 98L-217 125Q-144 0 -217 -125Z M272 -89Q214 -6 265 98L217 125Q144 0 217 -125Z" fill="#085e50"/>
+<path d="M-350 0Q0 -123 350 0 M-348 0Q0 169 348 0" stroke="#0c3933" stroke-width="6" fill="none"/>
+<path d="M-95 -58Q0 -70 95 -58" stroke="#163b31" stroke-width="16" fill="none" stroke-linecap="round"/>
+<g stroke="white" stroke-width="7" stroke-linecap="round"><path d="M-78 -77v34"/><path d="M-52 -77v34"/><path d="M-26 -77v34"/><path d="M0 -77v34"/><path d="M26 -77v34"/><path d="M52 -77v34"/><path d="M78 -77v34"/></g></g>
+<rect width="1800" height="720" fill="url(#shade)"/>
+</svg>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simply Rugby Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2F5233',
+                        secondary: '#64748b'
+                    },
+                    borderRadius: {
+                        'none': '0px',
+                        'sm': '2px',
+                        DEFAULT: '4px',
+                        'md': '8px',
+                        'lg': '12px',
+                        'xl': '16px',
+                        '2xl': '20px',
+                        '3xl': '24px',
+                        'full': '9999px',
+                        'button': '4px'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            min-height: 1024px;
+        }
+        .sidebar {
+            width: 220px;
+            height: calc(100vh - 64px);
+        }
+        .main-content {
+            width: calc(100% - 220px);
+        }
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+<header class="h-16 bg-primary text-white border-b border-gray-200 flex items-center justify-between px-6 fixed w-full top-0 z-50">
+    <div class="flex items-center">
+        <a href="index.html" class="text-2xl font-['Pacifico'] text-white hover:text-gray-200 transition-colors">Simply Rugby</a>
+    </div>
+    <div class="flex items-center space-x-4">
+        <div id="auth-buttons" class="hidden">
+            <a href="./login.html" class="px-4 py-2 !rounded-button border border-white hover:bg-white hover:text-primary mr-4">Login</a>
+            <a href="./register.html" class="px-4 py-2 !rounded-button bg-white text-primary hover:bg-opacity-90">Sign Up</a>
+        </div>
+        <div id="user-info" class="hidden">
+            <div class="flex items-center space-x-3">
+                <img id="userAvatar" class="w-10 h-10 rounded-full object-cover" alt="用户头像">
+                <div>
+                    <p id="userName" class="text-sm font-medium text-white"></p>
+                    <p id="userRole" class="text-xs text-gray-200"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="flex pt-16">
+    <aside class="sidebar bg-primary text-white border-r border-gray-200 fixed left-0 overflow-y-auto">
+        <nav class="p-4">
+            <div class="space-y-1" id="menuContainer">
+                <!-- Menu items will be dynamically generated here -->
+            </div>
+        </nav>
+    </aside>
+
+    <main class="main-content ml-[220px] p-6" id="mainContent">
+        <!-- Content will be dynamically loaded through AJAX -->
+    </main>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+$(document).ready(function() {
+    // Check user login status
+    function checkLoginStatus() {
+        const token = localStorage.getItem('token');
+        if (!token) {
+            window.location.href = '/login.html';
+            return;
+        }
+
+        // Get user information
+        $.ajax({
+            url: 'http://localhost:9000/member/info',
+            method: 'GET',
+            headers: {
+                'Authorization': 'Bearer ' + token
+            },
+            success: function (response) {
+                if (response.code === 200) {
+                    const userData = response.data;
+                    // Update user information display
+                    $('#userAvatar').attr('src', userData.avatar || 'https://ai-public.mastergo.com/ai/img_res/9e210ea163e64783ea0cbead8df346d3.jpg');
+                    $('#userName').text(userData.name);
+                    $('#userRole').text(userData.roleName);
+                    
+                    // Show user information, hide login buttons
+                    $('#user-info').removeClass('hidden').show();
+                    $('#auth-buttons').hide();
+                    
+                    // Get and load menu data
+                    getUserFunctions();
+                } else {
+                    // Show login buttons, hide user information
+                    $('#auth-buttons').removeClass('hidden').show();
+                    $('#user-info').hide();
+                    window.location.href = '/login.html';
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error('Error fetching user info:', error);
+                // Show login buttons, hide user information
+                $('#auth-buttons').removeClass('hidden').show();
+                $('#user-info').hide();
+                window.location.href = '/login.html';
+            }
+        });
+    }
+
+    // Get user function list and generate menu
+    function getUserFunctions() {
+        const token = localStorage.getItem('token');
+        if (!token) return;
+
+        $.ajax({
+            url: 'http://localhost:9000/member/functions',
+            method: 'GET',
+            headers: {
+                'Authorization': 'Bearer ' + token
+            },
+            success: function(response) {
+                if (response.code === 200) {
+                    renderMenu(response.data);
+                } else {
+                    console.error('Failed to get menu data:', response); // Add error log
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Error fetching user functions:', error);
+            }
+        });
+    }
+
+    // Render menu
+    function renderMenu(functions) {
+        const menuContainer = $('#menuContainer');
+        menuContainer.empty();
+
+        // Define menu item icon mapping
+        const menuIcons = {
+            'List Banners': 'fa-images',
+            'List Announcements': 'fa-bullhorn',
+            'List Players': 'fa-users',
+            'List Members': 'fa-user-group',
+            'List Coaches': 'fa-chalkboard-user',
+            'List Teams': 'fa-people-group',
+            'List Matches': 'fa-trophy',
+            'Profile Info': 'fa-id-card'
+        };
+
+        // Only render items with isMenu set to true
+        const menuItems = functions.filter(item => item.isMenu);
+        
+        // Separate Profile Info and other menu items
+        const profileItem = menuItems.find(item => item.functionName === 'Profile Info');
+        const otherItems = menuItems.filter(item => item.functionName !== 'Profile Info');
+        
+        // If Profile Info exists, render it first
+        if (profileItem) {
+            const iconClass = menuIcons[profileItem.functionName] || 'fa-folder';
+            const menuItem = `
+                <a href="${profileItem.url}" class="nav-link flex items-center px-4 py-2.5 text-sm font-medium text-white rounded-lg hover:bg-green-800 mb-2" data-page="${profileItem.functionId}">
+                    <i class="fas ${iconClass} w-5 h-5 flex items-center justify-center mr-3"></i>
+                    ${profileItem.functionName}
+                </a>
+            `;
+            menuContainer.append(menuItem);
+        }
+        
+        // Then render other menu items
+        otherItems.forEach(item => {
+            const iconClass = menuIcons[item.functionName] || 'fa-folder';
+            const menuItem = `
+                <a href="${item.url}" class="nav-link flex items-center px-4 py-2.5 text-sm font-medium text-white rounded-lg hover:bg-green-800 mb-2" data-page="${item.functionId}">
+                    <i class="fas ${iconClass} w-5 h-5 flex items-center justify-center mr-3"></i>
+                    ${item.functionName}
+                </a>
+            `;
+            menuContainer.append(menuItem);
+        });
+
+        // Rebind menu click events
+        bindMenuEvents();
+        
+        // If Profile Info exists, automatically load that page
+        if (profileItem) {
+            // Find the corresponding menu item and add active status
+            $('.nav-link').each(function() {
+                if ($(this).attr('href') === profileItem.url) {
+                    $(this).addClass('bg-green-800');
+                }
+            });
+            
+            // Load Profile Info page
+            if (profileItem.url.startsWith('/')) {
+                loadPage('http://localhost:9000' + profileItem.url);
+            } else {
+                loadPage(profileItem.url);
+            }
+        }
+    }
+
+    // Bind menu click events
+    function bindMenuEvents() {
+        $('.nav-link').click(function(e) {
+            e.preventDefault();
+            const href = $(this).attr('href');
+            
+            // Remove all link active status
+            $('.nav-link').removeClass('bg-green-800');
+            // Add current link active status
+            $(this).addClass('bg-green-800');
+            
+            // Load corresponding page content
+            if (href.startsWith('/')) {
+                // If the path starts with /, add the base URL
+                loadPage('http://localhost:9000' + href);
+            } else {
+                loadPage(href);
+            }
+        });
+    }
+
+    // Load page content function
+    function loadPage(url) {
+        console.log('Loading page:', url); // Add log
+        $.ajax({
+            url: url,
+            method: 'GET',
+            headers: {
+                'Authorization': 'Bearer ' + localStorage.getItem('token')
+            },
+            success: function(response) {
+                $('#mainContent').html(response);
+            },
+            error: function(xhr, status, error) {
+                console.error('Error loading page:', error);
+                $('#mainContent').html('<div class="text-center text-red-500">加载页面失败</div>');
+            }
+        });
+    }
+
+    // Check login status when page loads
+    checkLoginStatus();
+});
+</script>
+</body>
+</html>

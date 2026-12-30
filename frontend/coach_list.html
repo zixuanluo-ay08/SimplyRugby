@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rugby Match Center - Coaches</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2F5233',
+                        secondary: '#1E293B'
+                    },
+                    borderRadius: {
+                        'none': '0px',
+                        'sm': '2px',
+                        DEFAULT: '4px',
+                        'md': '8px',
+                        'lg': '12px',
+                        'xl': '16px',
+                        '2xl': '20px',
+                        '3xl': '24px',
+                        'full': '9999px',
+                        'button': '4px'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            min-height: 100vh;
+            background-color: #F5F5F5;
+        }
+
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+<header class="bg-primary text-white w-full">
+    <nav class="flex items-center justify-between px-8 py-4 max-w-[1440px] mx-auto">
+        <button class="mobile-menu hidden text-white text-2xl">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="text-2xl font-['Pacifico']">Simply Rugby</div>
+        <div class="flex items-center space-x-8 nav-items">
+            <a href="index.html" class="hover:text-gray-300">Home</a>
+            <a href="match_list.html" class="hover:text-gray-300">Matches</a>
+            <a href="team_list.html" class="hover:text-gray-300">Teams</a>
+            <a href="coach_list.html" class="text-white border-b-2 border-white">Coaches</a>
+            <a href="player_list.html" class="hover:text-gray-300">Players</a>
+            <div id="auth-buttons">
+                <a href="./login.html"
+                   class="px-4 py-2 !rounded-button border border-white hover:bg-white hover:text-primary mr-4">Login</a>
+                <a href="./register.html" class="px-4 py-2 !rounded-button bg-white text-primary hover:bg-opacity-90">Sign
+                    Up</a>
+            </div>
+            <div id="user-info" class="hidden relative">
+                <button class="flex items-center space-x-3 text-white hover:text-gray-200 cursor-pointer">
+                    <img id="userAvatar" class="w-10 h-10 rounded-full object-cover" alt="用户头像">
+                    <div>
+                        <p id="userName" class="text-sm font-medium"></p>
+                    </div>
+                    <i class="fas fa-chevron-down text-xs transition-transform duration-200"></i>
+                </button>
+                <div class="absolute right-0 top-full mt-2 w-48 bg-white rounded-lg shadow-lg py-2 hidden z-50"
+                     id="userDropdown">
+                    <div class="px-4 py-2 border-b border-gray-100">
+                        <div class="text-sm text-gray-500">Welcome</div>
+                        <div class="font-medium text-gray-700" id="userRole"></div>
+                    </div>
+                    <a href="home.html" class="flex items-center px-4 py-2 text-gray-700 hover:bg-gray-100">
+                        <i class="fas fa-user mr-2"></i>
+                        <span>Profile</span>
+                    </a>
+                    <button onclick="logout()"
+                            class="flex items-center w-full px-4 py-2 text-gray-700 hover:bg-gray-100">
+                        <i class="fas fa-sign-out-alt mr-2"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+</header>
+<div class="w-full max-w-[1440px] mx-auto bg-white min-h-screen">
+    <div class="p-8">
+        <main>
+            <div class="mb-8">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="relative flex-1 max-w-md">
+                        <input type="text" id="searchInput" placeholder="Search Coaches"
+                               class="w-full pl-10 pr-4 py-2 border border-gray-300 !rounded-button">
+                        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                </div>
+                <div class="grid grid-cols-4 gap-6" id="coachGrid">
+                    <!-- Coach cards will be dynamically inserted here -->
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    // Function to calculate age
+    function calculateAge(dateOfBirth) {
+        const birthDate = new Date(dateOfBirth);
+        const today = new Date();
+        let age = today.getFullYear() - birthDate.getFullYear();
+        const monthDiff = today.getMonth() - birthDate.getMonth();
+
+        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+            age--;
+        }
+
+        return age;
+    }
+
+    // Load coach data
+    function loadCoaches(condition = '') {
+        const coachGrid = $('#coachGrid');
+        coachGrid.html('<div class="col-span-4 text-center py-8">Loading coaches...</div>');
+
+        $.ajax({
+            url: 'http://localhost:9000/member/coaches',
+            method: 'GET',
+            data: condition ? {condition} : {},
+            success: function (response) {
+                if (response.code === 200) {
+                    renderCoaches(response.data);
+                } else {
+                    coachGrid.html('<div class="col-span-4 text-center py-8 text-red-500">Failed to load coaches</div>');
+                }
+            },
+            error: function () {
+                coachGrid.html('<div class="col-span-4 text-center py-8 text-red-500">Error loading coaches</div>');
+            }
+        });
+    }
+
+    // Render coach list
+    function renderCoaches(coaches) {
+        const coachGrid = $('#coachGrid');
+        coachGrid.empty();
+
+        if (!coaches || coaches.length === 0) {
+            coachGrid.html('<div class="col-span-4 text-center py-8 text-gray-500">No coaches found</div>');
+            return;
+        }
+
+        coaches.forEach(coach => {
+            const teamName = coach.teams && coach.teams.length > 0 ? coach.teams[0].teamName : 'Not Joined Team';
+            const coachCard = `
+                <div class="bg-white p-4 rounded-lg shadow-md border border-gray-100">
+                    <div class="flex flex-col items-center">
+                        <img src="${coach.avatar || 'https://via.placeholder.com/120'}" 
+                             class="w-[120px] h-[120px] rounded-lg object-cover mb-3" 
+                             alt="${coach.name}">
+                        <div class="text-center w-full">
+                            <div class="flex items-center justify-center gap-2 mb-2">
+                                <h3 class="text-lg font-bold">${coach.name}</h3>
+                                <span class="px-2 py-0.5 bg-primary text-white text-xs rounded-full">Coach</span>
+                            </div>
+                            <div class="text-sm text-gray-600 space-y-1">
+                                <div class="flex justify-center gap-2">
+                                    <span>Age:</span>
+                                    <span>${calculateAge(coach.dateOfBirth)}</span>
+                                </div>
+                                <div class="flex justify-center gap-2">
+                                    <span>SRU Number:</span>
+                                    <span>${coach.sruNumber || 'N/A'}</span>
+                                </div>
+                                <div class="flex justify-center gap-2">
+                                    <span>Team Name:</span>
+                                    <span class="truncate">${teamName}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            coachGrid.append(coachCard);
+        });
+    }
+
+    // Search function
+    let searchTimeout;
+    $('#searchInput').on('input', function () {
+        clearTimeout(searchTimeout);
+        const condition = $(this).val().trim();
+
+        searchTimeout = setTimeout(() => {
+            loadCoaches(condition);
+        }, 500);
+    });
+
+    // Load coach data when page loads
+    $(document).ready(function () {
+        loadCoaches();
+    });
+
+    // Check login status
+    function checkLoginStatus() {
+        const token = localStorage.getItem('token');
+        if (!token) {
+            $('#auth-buttons').show();
+            $('#user-info').hide();
+            return;
+        }
+
+        // Get user information
+        $.ajax({
+            url: 'http://localhost:9000/member/info',
+            method: 'GET',
+            headers: {
+                'Authorization': 'Bearer ' + token
+            },
+            success: function (response) {
+                if (response.code === 200) {
+                    const userData = response.data;
+                    // Hide login and register buttons, show user information
+                    $('#auth-buttons').hide();
+                    $('#user-info').show();
+                    // Update user information display
+                    $('#userAvatar').attr('src', userData.avatar || 'https://ai-public.mastergo.com/ai/img_res/9e210ea163e64783ea0cbead8df346d3.jpg');
+                    $('#userName').text(userData.name);
+                    $('#userRole').text(userData.roleName);
+                    $('#dropdownUserName').text(userData.name);
+                } else {
+                    // If information retrieval fails, show login and register buttons
+                    $('#auth-buttons').show();
+                    $('#user-info').hide();
+                    // Clear possibly expired token
+                    localStorage.removeItem('token');
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error('Error fetching user info:', error);
+                if (xhr.status === 401) {
+                    // Token expired or invalid, clear token and show login button
+                    localStorage.removeItem('token');
+                    $('#auth-buttons').show();
+                    $('#user-info').hide();
+                }
+            }
+        });
+    }
+
+    // Handle logout
+    function logout() {
+        Swal.fire({
+            title: 'Confirm Logout',
+            text: 'Are you sure you want to logout?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#006847',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, logout',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Delete local token
+                localStorage.removeItem('token');
+
+                // Show logout success prompt
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Logged Out',
+                    text: 'You have been successfully logged out',
+                    showConfirmButton: false,
+                    timer: 1500,
+                    willClose: () => {
+                        window.location.reload();
+                    }
+                });
+            }
+        });
+    }
+
+    // Check login status when page loads
+    $(document).ready(function () {
+        // User information dropdown menu switch
+        $('#user-info button').click(function (e) {
+            e.stopPropagation();
+            const dropdown = $('#userDropdown');
+            const arrow = $(this).find('i.fa-chevron-down');
+
+            dropdown.toggleClass('hidden');
+            arrow.toggleClass('rotate-180');
+        });
+
+        // Click other parts of the page to close the dropdown menu
+        $(document).click(function () {
+            $('#userDropdown').addClass('hidden');
+            $('#user-info button i.fa-chevron-down').removeClass('rotate-180');
+        });
+
+        // Prevent dropdown menu internal click event bubbling
+        $('#userDropdown').click(function (e) {
+            e.stopPropagation();
+        });
+        checkLoginStatus();
+    });
+</script>
+</body>
+</html> 

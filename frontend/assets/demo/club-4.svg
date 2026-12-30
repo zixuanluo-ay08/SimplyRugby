@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img">
+<title>Oakwood club badge</title>
+<path fill="#2b2455" d="M12 21Q80 -10 148 21V72Q148 122 80 156Q12 122 12 72Z"/>
+<path fill="#695bbb" stroke="#dad4ff" stroke-width="4" d="M22 28Q80 2 138 28V72Q138 116 80 145Q22 116 22 72Z"/>
+<path fill="#2b2455" d="M24 72 136 28V71Q136 113 80 143Q24 114 24 72Z" opacity=".62"/>
+<g fill="#dad4ff"><path d="M75 113V88L53 68 68 77 78 54 87 77 110 63 85 91V113Z"/><circle cx="80" cy="52" r="21"/><circle cx="56" cy="65" r="19"/><circle cx="104" cy="65" r="19"/></g><path d="M69 123H91L80 131Z" fill="#dad4ff"/>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 720" width="1800" height="720" role="img">
+<title>Passing drill on the training field</title>
+<defs>
+<linearGradient id="bg"><stop stop-color="#112948"/><stop offset="1" stop-color="#277f9d"/></linearGradient>
+<linearGradient id="shade"><stop stop-color="#041722" stop-opacity=".64"/><stop offset=".72" stop-color="#041722" stop-opacity="0"/></linearGradient>
+<linearGradient id="leather" x2=".25" y2="1"><stop stop-color="#ffffff"/><stop offset=".55" stop-color="#f5f3da"/><stop offset="1" stop-color="#c6ccb6"/></linearGradient>
+</defs>
+<rect width="1800" height="720" fill="url(#bg)"/>
+<g opacity=".13" fill="none" stroke="#9ceaf3" stroke-width="2"><circle cx="1350" cy="360" r="180"/><circle cx="1350" cy="360" r="214"/><circle cx="1350" cy="360" r="248"/><circle cx="1350" cy="360" r="282"/><circle cx="1350" cy="360" r="316"/><circle cx="1350" cy="360" r="350"/><circle cx="1350" cy="360" r="384"/><circle cx="1350" cy="360" r="418"/><circle cx="1350" cy="360" r="452"/><circle cx="1350" cy="360" r="486"/><circle cx="1350" cy="360" r="520"/><circle cx="1350" cy="360" r="554"/><circle cx="1350" cy="360" r="588"/><circle cx="1350" cy="360" r="622"/><circle cx="1350" cy="360" r="656"/><circle cx="1350" cy="360" r="690"/><circle cx="1350" cy="360" r="724"/></g>
+
+<g transform="translate(1380 360) rotate(-13)">
+<rect x="-510" y="-425" width="920" height="850" fill="#0c415a" opacity=".5"/>
+<path d="M-470 -420V420M365 -420V420M-470 0H365" stroke="#95e6e3" opacity=".7" stroke-width="5"/>
+<path d="M-470 -280H365M-470 280H365M-470 -135H365M-470 135H365" stroke="#95e6e3" opacity=".4" stroke-dasharray="36 20" stroke-width="5"/>
+<path d="M-390 201Q-20 190 -110 -20Q-160 -190 201 -190" stroke="#fff" stroke-dasharray="22 16" fill="none" stroke-width="9"/>
+<path d="M145 -238 212 -190 145 -142" fill="none" stroke="#fff" stroke-width="10"/>
+<g fill="#183959" stroke="#cffc96" stroke-width="13"><circle cx="-370" cy="201" r="30"/><circle cx="-135" cy="107" r="30"/><circle cx="-93" cy="-95" r="30"/><circle cx="261" cy="-185" r="30"/></g>
+<g stroke="#ffbc8e" stroke-width="14" stroke-linecap="round"><path transform="translate(102 108)" d="M-23 -23 23 23M23 -23 -23 23"/><path transform="translate(273 41)" d="M-23 -23 23 23M23 -23 -23 23"/><path transform="translate(-330 -130)" d="M-23 -23 23 23M23 -23 -23 23"/><path transform="translate(31 -36)" d="M-23 -23 23 23M23 -23 -23 23"/></g></g>
+<rect width="1800" height="720" fill="url(#shade)"/>
+</svg>

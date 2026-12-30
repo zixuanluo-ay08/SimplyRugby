@@ -1,0 +1,9 @@
+package org.sqa.simplyrugby.mapper;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Mapper;
+import org.sqa.simplyrugby.entity.TeamMember;
+
+@Mapper
+public interface TeamMemberMapper extends BaseMapper<TeamMember> {
+} 

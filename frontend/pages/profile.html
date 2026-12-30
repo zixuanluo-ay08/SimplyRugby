@@ -1,0 +1,646 @@
+<!-- Profile Page -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-4xl mx-auto">
+        <div class="flex items-center justify-between mb-6">
+            <h1 class="text-2xl font-bold text-gray-900">Profile</h1>
+            <div class="flex space-x-4">
+                <button id="editProfileBtn" class="px-4 py-2 bg-primary text-white rounded-md hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+                    Edit Profile
+                </button>
+                <button id="logoutBtn" class="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
+                    <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                </button>
+            </div>
+        </div>
+
+        <!-- Profile Information -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="p-6">
+                <!-- Avatar and Basic Info -->
+                <div class="flex items-start space-x-6 mb-6">
+                    <div class="relative">
+                        <img id="avatarDisplay" class="h-24 w-24 rounded-full object-cover" src="" alt="Profile Avatar">
+                        <div id="avatarEdit" class="hidden absolute inset-0 bg-black bg-opacity-50 rounded-full flex items-center justify-center cursor-pointer">
+                            <i class="fas fa-link text-white"></i>
+                        </div>
+                    </div>
+                    <div class="flex-1">
+                        <h2 id="nameDisplay" class="text-xl font-semibold text-gray-900"></h2>
+                        <p id="roleDisplay" class="text-sm text-gray-500"></p>
+                        <p id="sruDisplay" class="text-sm text-gray-500 mt-1"></p>
+                    </div>
+                </div>
+
+                <!-- Personal Information Form -->
+                <form id="profileForm" class="space-y-6">
+                    <div class="grid grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Name</label>
+                            <input type="text" id="name" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary" disabled>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Password</label>
+                            <input type="password" id="password" autocomplete="new-password" placeholder="Leave blank to keep your current password" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary bg-gray-50" disabled>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Date of Birth</label>
+                            <input type="date" id="dateOfBirth" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary" disabled>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Email</label>
+                            <input type="email" id="email" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary" disabled>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Tel Number</label>
+                            <input type="tel" id="telNumber" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary" disabled>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Mobile Number</label>
+                            <input type="tel" id="mobileNumber" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary" disabled>
+                        </div>
+                        <div class="col-span-2">
+                            <label class="block text-sm font-medium text-gray-700">Address</label>
+                            <input type="text" id="address" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary" disabled>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Postcode</label>
+                            <input type="text" id="postcode" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary" disabled>
+                        </div>
+                    </div>
+
+                    <!-- Player Information (if applicable) -->
+                    <div id="playerInfoSection" class="hidden mt-8 pt-8 border-t border-gray-200">
+                        <h3 class="text-lg font-medium text-gray-900 mb-6">Player Information</h3>
+
+                        <!-- Guardian Information -->
+                        <div class="space-y-6">
+                            <div>
+                                <h4 class="text-sm font-medium text-gray-700 mb-2">Guardian 1</h4>
+                                <div class="bg-gray-50 rounded-lg p-4">
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-sm text-gray-500">Name</label>
+                                            <input type="text" id="guardian1Name" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary" disabled>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm text-gray-500">Relationship</label>
+                                            <input type="text" id="guardian1Relationship" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary" disabled>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm text-gray-500">Tel</label>
+                                            <input type="tel" id="guardian1Tel" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary" disabled>
+                                        </div>
+                                        <div class="col-span-2">
+                                            <label class="block text-sm text-gray-500">Address</label>
+                                            <input type="text" id="guardian1Address" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary" disabled>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <h4 class="text-sm font-medium text-gray-700 mb-2">Guardian 2</h4>
+                                <div class="bg-gray-50 rounded-lg p-4">
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-sm text-gray-500">Name</label>
+                                            <input type="text" id="guardian2Name" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary" disabled>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm text-gray-500">Relationship</label>
+                                            <input type="text" id="guardian2Relationship" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary" disabled>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm text-gray-500">Tel</label>
+                                            <input type="tel" id="guardian2Tel" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary" disabled>
+                                        </div>
+                                        <div class="col-span-2">
+                                            <label class="block text-sm text-gray-500">Address</label>
+                                            <input type="text" id="guardian2Address" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary" disabled>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Medical Information -->
+                            <div>
+                                <h4 class="text-sm font-medium text-gray-700 mb-2">Medical Information</h4>
+                                <div class="bg-gray-50 rounded-lg p-4">
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-sm text-gray-500">Doctor Name</label>
+                                            <input type="text" id="doctorName" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary" disabled>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm text-gray-500">Doctor Tel</label>
+                                            <input type="tel" id="doctorTel" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary" disabled>
+                                        </div>
+                                        <div class="col-span-2">
+                                            <label class="block text-sm text-gray-500">Doctor Address</label>
+                                            <input type="text" id="doctorAddress" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary" disabled>
+                                        </div>
+                                        <div class="col-span-2">
+                                            <label class="block text-sm text-gray-500">Known Health Issues</label>
+                                            <textarea id="healthIssues" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary" rows="3" disabled></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Team Information -->
+                        <div class="mt-8">
+                            <h4 class="text-sm font-medium text-gray-700 mb-2">Team</h4>
+                            <div class="bg-gray-50 rounded-lg p-4">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <p class="text-sm text-gray-500">Position</p>
+                                        <p id="positionDisplay" class="text-sm font-medium"></p>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm text-gray-500">Team Name</p>
+                                        <p id="teamNameDisplay" class="text-sm font-medium"></p>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm text-gray-500">Coach</p>
+                                        <p id="coachNameDisplay" class="text-sm font-medium"></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Skills Assessment -->
+                        <div class="mt-8">
+                            <h4 class="text-sm font-medium text-gray-700 mb-2">Skills Assessment</h4>
+                            <div class="grid grid-cols-3 gap-6">
+                                <div class="border rounded-lg p-4">
+                                    <h5 class="font-medium mb-3">Passing Skills</h5>
+                                    <div class="h-48">
+                                        <canvas id="passingSkillsChart"></canvas>
+                                    </div>
+                                </div>
+                                
+                                <div class="border rounded-lg p-4">
+                                    <h5 class="font-medium mb-3">Tackling Skills</h5>
+                                    <div class="h-48">
+                                        <canvas id="tacklingSkillsChart"></canvas>
+                                    </div>
+                                </div>
+
+                                <div class="border rounded-lg p-4">
+                                    <h5 class="font-medium mb-3">Kicking Skills</h5>
+                                    <div class="h-48">
+                                        <canvas id="kickingSkillsChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Save Button (Hidden by default) -->
+                    <div id="saveButtonContainer" class="hidden pt-4">
+                        <button type="submit" class="w-full px-4 py-2 bg-primary text-white rounded-md hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Load profile data
+function loadProfile() {
+    $.ajax({
+        url: 'http://localhost:9000/member/current/detail',
+        method: 'GET',
+        headers: {
+            'Authorization': 'Bearer ' + localStorage.getItem('token')
+        },
+        success: function(response) {
+            if (response.code === 200) {
+                const member = response.data;
+                // Store member ID and team ID for later use
+                window.currentMemberId = member.id;
+                window.currentTeamId = member.playerInfo?.team?.id;
+                // Store original avatar URL for comparison
+                window.originalAvatarSrc = member.avatar;
+                
+                // Update display elements
+                $('#avatarDisplay').attr('src', member.avatar || 'https://ai-public.mastergo.com/ai/img_res/9e210ea163e64783ea0cbead8df346d3.jpg');
+                $('#nameDisplay').text(member.name || 'Not Set');
+                $('#roleDisplay').text(member.roleName || 'Not Set');
+                $('#sruDisplay').text(`SRU Number: ${member.sruNumber || 'Not Set'}`);
+
+                // Update form inputs
+                $('#password').val('');
+                $('#name').val(member.name || '');
+                $('#dateOfBirth').val(member.dateOfBirth || '');
+                $('#email').val(member.email || '');
+                $('#telNumber').val(member.telNumber || '');
+                $('#mobileNumber').val(member.mobileNumber || '');
+                $('#address').val(member.address || '');
+                $('#postcode').val(member.postcode || '');
+
+                // Handle player specific information
+                if (member.roleName === 'Player Member' && member.playerInfo) {
+                    $('#playerInfoSection').removeClass('hidden');
+                    const playerInfo = member.playerInfo;
+                    const team = playerInfo.team || { teamName: 'Not Assigned', coachName: 'Not Assigned' };
+
+                    // Update team information
+                    $('#positionDisplay').text(playerInfo.position || 'Not Set');
+                    $('#teamNameDisplay').text(team.teamName);
+                    $('#coachNameDisplay').text(team.coachName);
+
+                    // Update guardian information
+                    $('#guardian1Name').val(playerInfo.guardian1Name || '');
+                    $('#guardian1Relationship').val(playerInfo.guardian1Relationship || '');
+                    $('#guardian1Tel').val(playerInfo.guardian1Tel || '');
+                    $('#guardian1Address').val(playerInfo.guardian1Address || '');
+
+                    $('#guardian2Name').val(playerInfo.guardian2Name || '');
+                    $('#guardian2Relationship').val(playerInfo.guardian2Relationship || '');
+                    $('#guardian2Tel').val(playerInfo.guardian2Tel || '');
+                    $('#guardian2Address').val(playerInfo.guardian2Address || '');
+
+                    // Update medical information
+                    $('#doctorName').val(playerInfo.doctorName || '');
+                    $('#doctorTel').val(playerInfo.doctorTel || '');
+                    $('#doctorAddress').val(playerInfo.doctorAddress || '');
+                    $('#healthIssues').val(playerInfo.knownHealthIssues || '');
+
+                    // Release charts before reusing their canvases after Save or Cancel.
+                    ['passingSkillsChart', 'tacklingSkillsChart', 'kickingSkillsChart'].forEach(id => {
+                        Chart.getChart?.(id)?.destroy();
+                    });
+                    // Initialize skill charts
+                    const skills = playerInfo.skills || {};
+                    
+                    // Passing Skills Chart
+                    new Chart(document.getElementById('passingSkillsChart'), {
+                        type: 'radar',
+                        data: {
+                            labels: ['Standard Pass', 'Spin Pass', 'Pop Pass'],
+                            datasets: [{
+                                label: 'Passing Skills',
+                                data: [
+                                    skills.passingStandard || 0,
+                                    skills.passingSpin || 0,
+                                    skills.passingPop || 0
+                                ],
+                                fill: true,
+                                backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                                borderColor: 'rgb(59, 130, 246)',
+                                pointBackgroundColor: 'rgb(59, 130, 246)',
+                                pointBorderColor: '#fff',
+                                pointHoverBackgroundColor: '#fff',
+                                pointHoverBorderColor: 'rgb(59, 130, 246)'
+                            }]
+                        },
+                        options: {
+                            elements: {
+                                line: {
+                                    borderWidth: 3
+                                }
+                            },
+                            scales: {
+                                r: {
+                                    angleLines: {
+                                        display: true
+                                    },
+                                    min: 0,
+                                    max: 5,
+                                    ticks: {
+                                        stepSize: 1
+                                    },
+                                    pointLabels: {
+                                        font: {
+                                            size: 11
+                                        },
+                                        callback: label => label.split(' ')
+                                    }
+                                }
+                            }
+                        }
+                    });
+
+                    // Tackling Skills Chart
+                    new Chart(document.getElementById('tacklingSkillsChart'), {
+                        type: 'radar',
+                        data: {
+                            labels: ['Front Tackle', 'Rear Tackle', 'Side Tackle', 'Scrabble Tackle'],
+                            datasets: [{
+                                label: 'Tackling Skills',
+                                data: [
+                                    skills.tacklingFront || 0,
+                                    skills.tacklingRear || 0,
+                                    skills.tacklingSide || 0,
+                                    skills.tacklingScrabble || 0
+                                ],
+                                fill: true,
+                                backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                                borderColor: 'rgb(16, 185, 129)',
+                                pointBackgroundColor: 'rgb(16, 185, 129)',
+                                pointBorderColor: '#fff',
+                                pointHoverBackgroundColor: '#fff',
+                                pointHoverBorderColor: 'rgb(16, 185, 129)'
+                            }]
+                        },
+                        options: {
+                            elements: {
+                                line: {
+                                    borderWidth: 3
+                                }
+                            },
+                            scales: {
+                                r: {
+                                    angleLines: {
+                                        display: true
+                                    },
+                                    min: 0,
+                                    max: 5,
+                                    ticks: {
+                                        stepSize: 1
+                                    },
+                                    pointLabels: {
+                                        font: {
+                                            size: 11
+                                        },
+                                        callback: label => label.split(' ')
+                                    }
+                                }
+                            }
+                        }
+                    });
+
+                    // Kicking Skills Chart
+                    new Chart(document.getElementById('kickingSkillsChart'), {
+                        type: 'radar',
+                        data: {
+                            labels: ['Drop Kick', 'Punt Kick', 'Grubber Kick', 'Goal Kick'],
+                            datasets: [{
+                                label: 'Kicking Skills',
+                                data: [
+                                    skills.kickingDrop || 0,
+                                    skills.kickingPunt || 0,
+                                    skills.kickingGrubber || 0,
+                                    skills.kickingGoal || 0
+                                ],
+                                fill: true,
+                                backgroundColor: 'rgba(244, 63, 94, 0.2)',
+                                borderColor: 'rgb(244, 63, 94)',
+                                pointBackgroundColor: 'rgb(244, 63, 94)',
+                                pointBorderColor: '#fff',
+                                pointHoverBackgroundColor: '#fff',
+                                pointHoverBorderColor: 'rgb(244, 63, 94)'
+                            }]
+                        },
+                        options: {
+                            elements: {
+                                line: {
+                                    borderWidth: 3
+                                }
+                            },
+                            scales: {
+                                r: {
+                                    angleLines: {
+                                        display: true
+                                    },
+                                    min: 0,
+                                    max: 5,
+                                    ticks: {
+                                        stepSize: 1
+                                    },
+                                    pointLabels: {
+                                        font: {
+                                            size: 11
+                                        },
+                                        callback: label => label.split(' ')
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+        },
+        error: function(xhr, status, error) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: 'Failed to load profile information',
+                customClass: {
+                    popup: 'swal2-custom-popup'
+                }
+            });
+        }
+    });
+}
+
+// Handle edit mode
+$('#editProfileBtn').click(function() {
+    const inputs = $('#profileForm input, #playerInfoSection input, #playerInfoSection textarea');
+    const isEditing = inputs.prop('disabled');
+    
+    if (isEditing) {
+        // Enable editing for all fields
+        inputs.prop('disabled', false);
+        $('#avatarEdit').removeClass('hidden');
+        $('#saveButtonContainer').removeClass('hidden');
+        $(this).text('Cancel');
+        // Clear password field when entering edit mode
+        $('#password').val('').removeClass('bg-gray-50');
+    } else {
+        // Disable editing for all fields
+        inputs.prop('disabled', true);
+        $('#avatarEdit').addClass('hidden');
+        $('#saveButtonContainer').addClass('hidden');
+        $(this).text('Edit Profile');
+        $('#password').val('').addClass('bg-gray-50');
+        loadProfile(); // Reload profile data
+    }
+});
+
+// Handle avatar upload
+$('#avatarEdit').click(function() {
+    Swal.fire({
+        title: 'Update Avatar',
+        input: 'url',
+        inputLabel: 'Image URL',
+        inputPlaceholder: 'Enter the URL of your new avatar image',
+        showCancelButton: true,
+        inputValidator: (value) => {
+            if (!value) {
+                return 'You need to input a URL!';
+            }
+        },
+        customClass: {
+            popup: 'swal2-custom-popup'
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            $('#avatarDisplay').attr('src', result.value);
+        }
+    });
+});
+
+// Handle form submission
+$('#profileForm').submit(function(e) {
+    e.preventDefault();
+    if ($('#name').prop('disabled') || !window.currentMemberId) return;
+    
+    // Get current member data from the page
+    const roleName = $('#roleDisplay').text();
+    const memberId = window.currentMemberId;
+    
+    // Get password value and trim it
+    const password = $('#password').val().trim();
+    
+    // Only validate password if it's not empty
+    if (password && password.length < 6) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Password must be at least 6 characters long',
+            customClass: {
+                popup: 'swal2-custom-popup'
+            }
+        });
+        return;
+    }
+    
+    const formData = {
+        id: memberId,
+        name: $('#name').val(),
+        dateOfBirth: $('#dateOfBirth').val(),
+        email: $('#email').val(),
+        telNumber: $('#telNumber').val(),
+        mobileNumber: $('#mobileNumber').val(),
+        address: $('#address').val(),
+        postcode: $('#postcode').val(),
+        sruNumber: $('#sruDisplay').text().replace('SRU Number: ', '') || undefined
+    };
+
+    // Only include password if user has entered a new one
+    if (password) {
+        formData.password = password;
+    }
+
+    // Include avatar if it was changed
+    const newAvatarSrc = $('#avatarDisplay').attr('src');
+    if (newAvatarSrc && newAvatarSrc !== window.originalAvatarSrc) {
+        formData.avatar = newAvatarSrc;
+    }
+
+    // If the member is a Player Member, include player-specific information
+    if (roleName === 'Player Member') {
+        formData.position = $('#positionDisplay').text() || undefined;
+        formData.teamId = window.currentTeamId;
+        
+        // Add guardian information
+        formData.guardian1Name = $('#guardian1Name').val() || undefined;
+        formData.guardian1Relationship = $('#guardian1Relationship').val() || undefined;
+        formData.guardian1Tel = $('#guardian1Tel').val() || undefined;
+        formData.guardian1Address = $('#guardian1Address').val() || undefined;
+
+        formData.guardian2Name = $('#guardian2Name').val() || undefined;
+        formData.guardian2Relationship = $('#guardian2Relationship').val() || undefined;
+        formData.guardian2Tel = $('#guardian2Tel').val() || undefined;
+        formData.guardian2Address = $('#guardian2Address').val() || undefined;
+
+        // Add medical information
+        formData.doctorName = $('#doctorName').val() || undefined;
+        formData.doctorTel = $('#doctorTel').val() || undefined;
+        formData.doctorAddress = $('#doctorAddress').val() || undefined;
+        formData.knownHealthIssues = $('#healthIssues').val() || undefined;
+    }
+
+    // Remove any undefined fields
+    Object.keys(formData).forEach(key => {
+        if (formData[key] === undefined || formData[key] === 'Not Set') {
+            delete formData[key];
+        }
+    });
+
+    $.ajax({
+        url: 'http://localhost:9000/member/update',
+        method: 'PUT',
+        headers: {
+            'Authorization': 'Bearer ' + localStorage.getItem('token'),
+            'Content-Type': 'application/json'
+        },
+        data: JSON.stringify(formData),
+        success: function(response) {
+            if (response.code === 200) {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Success',
+                    text: 'Profile updated successfully',
+                    timer: 1500,
+                    showConfirmButton: false,
+                    customClass: {
+                        popup: 'swal2-custom-popup'
+                    }
+                }).then(() => {
+                    // Exiting edit mode already reloads the saved profile.
+                    if (!$('#name').prop('disabled')) $('#editProfileBtn').click();
+                });
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: response.message || 'Failed to update profile',
+                    customClass: {
+                        popup: 'swal2-custom-popup'
+                    }
+                });
+            }
+        },
+        error: function(xhr, status, error) {
+            let errorMessage = 'Failed to update profile';
+            if (xhr.responseJSON && xhr.responseJSON.message) {
+                errorMessage = xhr.responseJSON.message;
+            }
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: errorMessage,
+                customClass: {
+                    popup: 'swal2-custom-popup'
+                }
+            });
+        }
+    });
+});
+
+// Handle logout
+$('#logoutBtn').click(function() {
+    Swal.fire({
+        title: 'Confirm Logout',
+        text: 'Are you sure you want to logout?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, Logout',
+        cancelButtonText: 'Cancel',
+        confirmButtonColor: '#dc2626',
+        customClass: {
+            popup: 'swal2-custom-popup'
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // Clear local storage
+            localStorage.clear();
+            // Redirect to index page
+            window.location.href = './index.html';
+        }
+    });
+});
+
+// Initialize page
+loadProfile();
+</script>

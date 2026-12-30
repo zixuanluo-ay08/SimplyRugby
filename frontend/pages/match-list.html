@@ -1,0 +1,1086 @@
+<!-- Match List Page -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<div class="container mx-auto px-4 py-8">
+    <div class="mb-6 flex justify-between items-center">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Match List</h1>
+            <p class="mt-2 text-sm text-gray-600">Create and manage rugby matches</p>
+        </div>
+        <button onclick="showCreateMatchModal()" 
+                class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-opacity-90 flex items-center">
+            <i class="fas fa-plus mr-2"></i>New Match
+        </button>
+    </div>
+
+    <div class="flex justify-between items-center mb-6">
+        <div class="flex-1 max-w-sm">
+            <div class="relative">
+                <input type="text" id="searchInput" placeholder="Search matches..." 
+                    class="w-full pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:border-primary">
+                <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+        <div class="grid grid-cols-1 gap-6 p-6" id="matchGrid">
+            <!-- Match cards will be loaded here -->
+        </div>
+        <!-- Pagination -->
+        <div class="px-6 py-4 bg-gray-50 border-t border-gray-200">
+            <div class="flex items-center justify-between">
+                <div class="text-sm text-gray-700">
+                    Showing <span id="startRecord">1</span> to <span id="endRecord">10</span> of <span id="totalRecords">0</span> matches
+                </div>
+                <div class="flex space-x-2">
+                    <button id="prevPage" onclick="changePage(currentPage - 1)" class="px-3 py-1 border rounded text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                        Previous
+                    </button>
+                    <button id="nextPage" onclick="changePage(currentPage + 1)" class="px-3 py-1 border rounded text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                        Next
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    window.currentPage = 1;
+    const pageSize = 10;
+
+    // Load matches when page loads
+    loadMatches(currentPage);
+
+    function loadMatches(pageNum) {
+        const searchTeamName = $('#searchInput').val().trim();
+        const params = new URLSearchParams({
+            pageNum: pageNum,
+            pageSize: pageSize
+        });
+        
+        if (searchTeamName) {
+            params.append('teamName', searchTeamName);
+        }
+
+        $.ajax({
+            url: `http://localhost:9000/match/basic-page?${params.toString()}`,
+            method: 'GET',
+            headers: {
+                'Authorization': 'Bearer ' + localStorage.getItem('token')
+            },
+            success: function(response) {
+                if (response.code === 200) {
+                    const { records, total, size, current, pages } = response.data;
+                    renderMatches(records);
+
+                    // Update pagination info
+                    const startRecord = (current - 1) * size + 1;
+                    const endRecord = Math.min(current * size, total);
+                    $('#startRecord').text(startRecord);
+                    $('#endRecord').text(endRecord);
+                    $('#totalRecords').text(total);
+
+                    // Update pagination buttons
+                    $('#prevPage').prop('disabled', current === 1);
+                    $('#nextPage').prop('disabled', current === pages);
+
+                    // Update current page
+                    window.currentPage = current;
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: response.message || 'Failed to load matches'
+                    });
+                }
+            },
+            error: function(xhr) {
+                let errorMessage = 'Failed to load matches';
+                if (xhr.status === 401) {
+                    errorMessage = 'Please login again';
+                }
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: errorMessage
+                });
+            }
+        });
+    }
+
+    function renderMatches(matches) {
+        const matchGrid = $('#matchGrid');
+        matchGrid.empty();
+
+        if (matches.length === 0) {
+            matchGrid.append(`
+                <div class="text-center py-8 text-gray-500">
+                    No matches found
+                </div>
+            `);
+            return;
+        }
+
+        matches.forEach(match => {
+            const matchDateTime = match.koTime ? 
+                `${match.dateOfMatch}T${match.koTime}` : 
+                `${match.dateOfMatch}T00:00:00`;
+
+            const matchCard = `
+                <div class="bg-white p-6 rounded-lg shadow-md border border-gray-100 hover:shadow-lg transition-shadow">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-4 flex-1">
+                            <div class="text-center flex-1">
+                                <div class="flex flex-col items-center">
+                                    <span class="px-2 py-1 ${match.location === 'home' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'} rounded-full text-xs mb-2">
+                                        ${match.location === 'home' ? 'Home' : 'Away'}
+                                    </span>
+                                    <img src="${match.teamLogo || 'https://via.placeholder.com/64'}" 
+                                         class="w-16 h-16 rounded-lg object-cover" 
+                                         alt="${match.teamName}">
+                                    <h3 class="mt-2 font-semibold">${match.teamName}</h3>
+                                </div>
+                            </div>
+                            <div class="text-center px-8">
+                                ${match.score ? `
+                                    <div class="text-xl font-bold mb-2">${match.score}</div>
+                                    ${match.result ? `
+                                        <div class="px-2 py-1 ${getResultClass(match.result)} rounded-full text-xs mb-2">
+                                            ${match.result}
+                                        </div>
+                                    ` : ''}
+                                ` : ''}
+                                <div class="text-2xl font-bold text-primary mb-2">VS</div>
+                                <div class="text-sm text-gray-600">${formatDateTime(matchDateTime)}</div>
+                                <div class="text-sm text-gray-600 mt-1">${match.venue || 'TBD'}</div>
+                            </div>
+                            <div class="text-center flex-1">
+                                <div class="flex flex-col items-center">
+                                    <span class="px-2 py-1 ${match.location === 'home' ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800'} rounded-full text-xs mb-2">
+                                        ${match.location === 'home' ? 'Away' : 'Home'}
+                                    </span>
+                                    <img src="${match.opponentTeamLogo || 'https://via.placeholder.com/64'}" 
+                                         class="w-16 h-16 rounded-lg object-cover" 
+                                         alt="${match.opponentTeamName}">
+                                    <h3 class="mt-2 font-semibold">${match.opponentTeamName}</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="ml-6 flex flex-col space-y-2">
+                            <button onclick="editMatch('${match.id}')" 
+                                    class="px-4 py-2 text-blue-600 hover:bg-blue-50 rounded-lg">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button onclick="deleteMatch('${match.id}')" 
+                                    class="px-4 py-2 text-red-600 hover:bg-red-50 rounded-lg">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            matchGrid.append(matchCard);
+        });
+    }
+
+    function getResultClass(result) {
+        switch (result.toLowerCase()) {
+            case 'won':
+                return 'bg-green-100 text-green-800';
+            case 'lost':
+                return 'bg-red-100 text-red-800';
+            case 'draw':
+                return 'bg-yellow-100 text-yellow-800';
+            default:
+                return 'bg-gray-100 text-gray-800';
+        }
+    }
+
+    window.changePage = function(pageNum) {
+        loadMatches(pageNum);
+    };
+
+    window.showCreateMatchModal = function() {
+        Swal.fire({
+            title: 'Create New Match',
+            html: `
+                <form id="matchForm" class="text-left">
+                    <div class="mb-4 border-b">
+                        <nav class="flex space-x-4" aria-label="Tabs">
+                            <button type="button" 
+                                    class="tab-button px-3 py-2 text-sm font-medium rounded-t-lg active" 
+                                    data-tab="basic">
+                                Basic Info
+                            </button>
+                            <button type="button" 
+                                    class="tab-button px-3 py-2 text-sm font-medium rounded-t-lg" 
+                                    data-tab="firstHalf">
+                                First Half
+                            </button>
+                            <button type="button" 
+                                    class="tab-button px-3 py-2 text-sm font-medium rounded-t-lg" 
+                                    data-tab="secondHalf">
+                                Second Half
+                            </button>
+                        </nav>
+                    </div>
+
+                    <div class="tab-content" id="basicTab">
+                        <div class="p-4">
+                            <div class="flex items-center justify-between mb-6">
+                                <div class="flex items-center space-x-4 flex-1">
+                                    <div class="text-center flex-1">
+                                        <div class="flex flex-col items-center">
+                                            <img id="teamLogo" src="https://via.placeholder.com/64" 
+                                                 class="w-16 h-16 rounded-lg object-cover mb-2 hidden" 
+                                                 alt="Team Logo">
+                                            <div class="mb-4">
+                                                <label class="block text-sm font-medium text-gray-700 mb-1">Team</label>
+                                                <select id="teamId" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary">
+                                                    <option value="">Select Team</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="text-center px-8">
+                                        <div class="text-2xl font-bold text-primary mb-4">VS</div>
+                                        <div class="mb-4">
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Location</label>
+                                            <select id="location" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary">
+                                                <option value="home">Home</option>
+                                                <option value="away">Away</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-4">
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Venue</label>
+                                            <input type="text" id="venue" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary">
+                                        </div>
+                                    </div>
+                                    <div class="text-center flex-1">
+                                        <div class="flex flex-col items-center">
+                                            <img id="opponentTeamLogo" src="https://via.placeholder.com/64" 
+                                                 class="w-16 h-16 rounded-lg object-cover mb-2 hidden" 
+                                                 alt="Opponent Team Logo">
+                                            <div class="mb-4">
+                                                <label class="block text-sm font-medium text-gray-700 mb-1">Opponent Team</label>
+                                                <select id="opponentTeamId" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary">
+                                                    <option value="">Select Opponent</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-3 gap-4">
+                                <div class="mb-4">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Date</label>
+                                    <input type="date" id="dateOfMatch" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary">
+                                </div>
+                                <div class="mb-4">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">K/O Time</label>
+                                    <input type="time" id="koTime" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary">
+                                </div>
+                                <div class="mb-4">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Final Score</label>
+                                    <input type="text" id="score" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary" placeholder="e.g. 21-14">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content hidden" id="firstHalfTab">
+                        <div class="p-4">
+                            <div class="grid grid-cols-2 gap-6">
+                                <div class="border rounded-lg p-4">
+                                    <h4 class="font-medium text-gray-900 mb-3">Home Team</h4>
+                                    <div class="mb-4">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Scores and Comments</label>
+                                        <textarea id="firstHalfHomeComments" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary" rows="3"></textarea>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Points For</label>
+                                        <input type="number" id="firstHalfHomePoints" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary">
+                                    </div>
+                                </div>
+                                <div class="border rounded-lg p-4">
+                                    <h4 class="font-medium text-gray-900 mb-3">Away Team</h4>
+                                    <div class="mb-4">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Scores and Comments</label>
+                                        <textarea id="firstHalfAwayComments" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary" rows="3"></textarea>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Points Against</label>
+                                        <input type="number" id="firstHalfAwayPoints" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content hidden" id="secondHalfTab">
+                        <div class="p-4">
+                            <div class="grid grid-cols-2 gap-6">
+                                <div class="border rounded-lg p-4">
+                                    <h4 class="font-medium text-gray-900 mb-3">Home Team</h4>
+                                    <div class="mb-4">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Scores and Comments</label>
+                                        <textarea id="secondHalfHomeComments" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary" rows="3"></textarea>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Points For</label>
+                                        <input type="number" id="secondHalfHomePoints" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary">
+                                    </div>
+                                </div>
+                                <div class="border rounded-lg p-4">
+                                    <h4 class="font-medium text-gray-900 mb-3">Away Team</h4>
+                                    <div class="mb-4">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Scores and Comments</label>
+                                        <textarea id="secondHalfAwayComments" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary" rows="3"></textarea>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Points Against</label>
+                                        <input type="number" id="secondHalfAwayPoints" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            `,
+            showCancelButton: true,
+            confirmButtonText: 'Create',
+            confirmButtonColor: '#2F5233',
+            cancelButtonText: 'Cancel',
+            width: '800px',
+            didOpen: () => {
+                // Add tab switching functionality
+                const tabButtons = document.querySelectorAll('.tab-button');
+                const tabContents = document.querySelectorAll('.tab-content');
+
+                tabButtons.forEach(button => {
+                    button.addEventListener('click', () => {
+                        // Remove active class from all buttons and contents
+                        tabButtons.forEach(btn => {
+                            btn.classList.remove('active', 'bg-primary', 'text-white');
+                            btn.classList.add('text-gray-500', 'hover:text-gray-700');
+                        });
+                        tabContents.forEach(content => content.classList.add('hidden'));
+
+                        // Add active class to clicked button and show corresponding content
+                        button.classList.add('active', 'bg-primary', 'text-white');
+                        button.classList.remove('text-gray-500', 'hover:text-gray-700');
+                        document.getElementById(button.dataset.tab + 'Tab').classList.remove('hidden');
+                    });
+                });
+
+                // Set initial active state
+                document.querySelector('.tab-button[data-tab="basic"]').classList.add('bg-primary', 'text-white');
+                document.querySelector('.tab-button[data-tab="basic"]').classList.remove('text-gray-500', 'hover:text-gray-700');
+
+                // Add change event listeners for team selection
+                $('#teamId').on('change', function() {
+                    const selectedOption = $(this).find('option:selected');
+                    const teamLogo = selectedOption.data('logo');
+                    const logoElement = $('#teamLogo');
+                    if (teamLogo && selectedOption.val()) {
+                        logoElement.attr('src', teamLogo).removeClass('hidden');
+                    } else {
+                        logoElement.addClass('hidden');
+                    }
+                });
+
+                $('#opponentTeamId').on('change', function() {
+                    const selectedOption = $(this).find('option:selected');
+                    const teamLogo = selectedOption.data('logo');
+                    const logoElement = $('#opponentTeamLogo');
+                    if (teamLogo && selectedOption.val()) {
+                        logoElement.attr('src', teamLogo).removeClass('hidden');
+                    } else {
+                        logoElement.addClass('hidden');
+                    }
+                });
+            },
+            preConfirm: () => {
+                const data = {
+                    teamId: document.getElementById('teamId').value,
+                    opponentTeamId: document.getElementById('opponentTeamId').value,
+                    dateOfMatch: document.getElementById('dateOfMatch').value,
+                    location: document.getElementById('location').value,
+                    venue: document.getElementById('venue').value,
+                    koTime: document.getElementById('koTime').value,
+                    score: document.getElementById('score').value,
+                    // First Half Data
+                    firstHalfHomeComments: document.getElementById('firstHalfHomeComments').value,
+                    firstHalfAwayComments: document.getElementById('firstHalfAwayComments').value,
+                    firstHalfHomePoints: document.getElementById('firstHalfHomePoints').value,
+                    firstHalfAwayPoints: document.getElementById('firstHalfAwayPoints').value,
+                    // Second Half Data
+                    secondHalfHomeComments: document.getElementById('secondHalfHomeComments').value,
+                    secondHalfAwayComments: document.getElementById('secondHalfAwayComments').value,
+                    secondHalfHomePoints: document.getElementById('secondHalfHomePoints').value,
+                    secondHalfAwayPoints: document.getElementById('secondHalfAwayPoints').value
+                };
+
+                if (!data.teamId || !data.opponentTeamId || !data.dateOfMatch || !data.location || !data.venue) {
+                    Swal.showValidationMessage('Please fill in all required fields');
+                    return false;
+                }
+
+                return data;
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                createMatch(result.value);
+            }
+        });
+
+        // Load teams for dropdowns
+        loadTeams();
+    };
+
+    function loadTeams() {
+        $.ajax({
+            url: 'http://localhost:9000/team/list',
+            method: 'GET',
+            headers: {
+                'Authorization': 'Bearer ' + localStorage.getItem('token')
+            },
+            success: function(response) {
+                if (response.code === 200) {
+                    const teams = response.data;
+                    const teamSelect = $('#teamId');
+                    const opponentSelect = $('#opponentTeamId');
+
+                    // Store teams data for later use
+                    window.teamsList = teams;
+
+                    // Initial population of dropdowns
+                    populateTeamDropdowns(teams, teamSelect, opponentSelect);
+
+                    // Add change event listeners for team selection
+                    teamSelect.on('change', function() {
+                        const selectedTeamId = $(this).val();
+                        updateOpponentDropdown(selectedTeamId);
+                    });
+
+                    opponentSelect.on('change', function() {
+                        const selectedOpponentId = $(this).val();
+                        updateTeamDropdown(selectedOpponentId);
+                    });
+
+                    // If in edit mode, ensure the selected teams are marked as selected
+                    const selectedTeamId = teamSelect.find('option:first').val();
+                    const selectedOpponentId = opponentSelect.find('option:first').val();
+                    if (selectedTeamId) {
+                        teamSelect.val(selectedTeamId);
+                        updateOpponentDropdown(selectedTeamId);
+                        // Update logo for selected team
+                        const teamLogo = teamSelect.find('option:selected').data('logo');
+                        if (teamLogo) {
+                            $('#teamLogo').attr('src', teamLogo).removeClass('hidden');
+                        }
+                    }
+                    if (selectedOpponentId) {
+                        opponentSelect.val(selectedOpponentId);
+                        updateTeamDropdown(selectedOpponentId);
+                        // Update logo for selected opponent
+                        const opponentLogo = opponentSelect.find('option:selected').data('logo');
+                        if (opponentLogo) {
+                            $('#opponentTeamLogo').attr('src', opponentLogo).removeClass('hidden');
+                        }
+                    }
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: response.message || 'Failed to load teams'
+                    });
+                }
+            },
+            error: function(xhr) {
+                let errorMessage = 'Failed to load teams';
+                if (xhr.status === 401) {
+                    errorMessage = 'Please login again';
+                }
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: errorMessage
+                });
+            }
+        });
+    }
+
+    function populateTeamDropdowns(teams, teamSelect, opponentSelect) {
+        // Clear existing options except the first one for edit mode
+        teamSelect.find('option:not(:first)').remove();
+        opponentSelect.find('option:not(:first)').remove();
+
+        // Add teams to both dropdowns
+        teams.forEach(team => {
+            const option = `<option value="${team.id}" data-logo="${team.logo}">${team.teamName}</option>`;
+            teamSelect.append(option);
+            opponentSelect.append(option);
+        });
+    }
+
+    function updateOpponentDropdown(selectedTeamId) {
+        const opponentSelect = $('#opponentTeamId');
+        const currentOpponentId = opponentSelect.val();
+        
+        // Clear and repopulate opponent dropdown
+        opponentSelect.find('option:not(:first)').remove();
+        
+        // Add all teams except the selected team
+        window.teamsList.forEach(team => {
+            if (team.id !== selectedTeamId) {
+                const option = `<option value="${team.id}" data-logo="${team.logo}">${team.teamName}</option>`;
+                opponentSelect.append(option);
+            }
+        });
+
+        // If the previously selected opponent is still valid, keep it selected
+        if (currentOpponentId && currentOpponentId !== selectedTeamId) {
+            opponentSelect.val(currentOpponentId);
+        } else {
+            opponentSelect.val('');
+            $('#opponentTeamLogo').addClass('hidden');
+        }
+    }
+
+    function updateTeamDropdown(selectedOpponentId) {
+        const teamSelect = $('#teamId');
+        const currentTeamId = teamSelect.val();
+        
+        // Clear and repopulate team dropdown
+        teamSelect.find('option:not(:first)').remove();
+        
+        // Add all teams except the selected opponent
+        window.teamsList.forEach(team => {
+            if (team.id !== selectedOpponentId) {
+                const option = `<option value="${team.id}" data-logo="${team.logo}">${team.teamName}</option>`;
+                teamSelect.append(option);
+            }
+        });
+
+        // If the previously selected team is still valid, keep it selected
+        if (currentTeamId && currentTeamId !== selectedOpponentId) {
+            teamSelect.val(currentTeamId);
+        } else {
+            teamSelect.val('');
+            $('#teamLogo').addClass('hidden');
+        }
+    }
+
+    function createMatch(data) {
+        // Map the data to the API expected format
+        const apiData = {
+            teamId: data.teamId,
+            opponentTeamId: data.opponentTeamId,
+            location: data.location,
+            dateOfMatch: data.dateOfMatch,
+            // Optional fields
+            koTime: data.koTime || undefined,
+            venue: data.venue || undefined,
+            result: data.result || undefined,
+            score: data.score || undefined,
+            // First Half Data (optional)
+            firstHalf: data.firstHalfHomeComments || undefined,
+            firstHalfPointsFor: data.firstHalfHomePoints ? parseInt(data.firstHalfHomePoints) : undefined,
+            firstHalfPointsAgainst: data.firstHalfAwayPoints ? parseInt(data.firstHalfAwayPoints) : undefined,
+            firstHalfOpponent: data.firstHalfAwayComments || undefined,
+            // Second Half Data (optional)
+            secondHalf: data.secondHalfHomeComments || undefined,
+            secondHalfPointsFor: data.secondHalfHomePoints ? parseInt(data.secondHalfHomePoints) : undefined,
+            secondHalfPointsAgainst: data.secondHalfAwayPoints ? parseInt(data.secondHalfAwayPoints) : undefined,
+            secondHalfOpponent: data.secondHalfAwayComments || undefined
+        };
+
+        // Remove undefined fields
+        Object.keys(apiData).forEach(key => {
+            if (apiData[key] === undefined) {
+                delete apiData[key];
+            }
+        });
+
+        $.ajax({
+            url: 'http://localhost:9000/match',
+            method: 'POST',
+            headers: {
+                'Authorization': 'Bearer ' + localStorage.getItem('token'),
+                'Content-Type': 'application/json'
+            },
+            data: JSON.stringify(apiData),
+            success: function(response) {
+                if (response.code === 200) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Success',
+                        text: 'Match created successfully',
+                        timer: 1500,
+                        showConfirmButton: false
+                    }).then(() => {
+                        loadMatches(currentPage);
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: response.message || 'Failed to create match'
+                    });
+                }
+            },
+            error: function(xhr) {
+                let errorMessage = 'Failed to create match';
+                if (xhr.status === 401) {
+                    errorMessage = 'Please login again';
+                } else if (xhr.status === 500) {
+                    errorMessage = xhr.responseJSON?.message || 'Server error occurred';
+                }
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: errorMessage
+                });
+            }
+        });
+    }
+
+    window.editMatch = function(id) {
+        // First fetch the match details
+        $.ajax({
+            url: `http://localhost:9000/match/${id}`,
+            method: 'GET',
+            headers: {
+                'Authorization': 'Bearer ' + localStorage.getItem('token')
+            },
+            success: function(response) {
+                if (response.code === 200) {
+                    const matchData = response.data;
+                    // Update match data to match the API response structure
+                    const match = {
+                        id: matchData.id,
+                        teamId: matchData.teamId,
+                        teamName: matchData.team.teamName,
+                        teamLogo: matchData.team.logo,
+                        opponentTeamId: matchData.opponentTeamId,
+                        opponentTeamName: matchData.opponentTeam.teamName,
+                        opponentTeamLogo: matchData.opponentTeam.logo,
+                        dateOfMatch: matchData.dateOfMatch,
+                        location: matchData.location,
+                        venue: matchData.venue,
+                        koTime: matchData.koTime,
+                        score: matchData.score,
+                        result: matchData.result,
+                        // Map the half time data to match API response
+                        firstHalfHomeComments: matchData.firstHalf,
+                        firstHalfAwayComments: matchData.firstHalfOpponent,
+                        firstHalfHomePoints: matchData.firstHalfPointsFor,
+                        firstHalfAwayPoints: matchData.firstHalfPointsAgainst,
+                        secondHalfHomeComments: matchData.secondHalf,
+                        secondHalfAwayComments: matchData.secondHalfOpponent,
+                        secondHalfHomePoints: matchData.secondHalfPointsFor,
+                        secondHalfAwayPoints: matchData.secondHalfPointsAgainst
+                    };
+                    showEditMatchModal(match);
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: response.message || 'Failed to load match details'
+                    });
+                }
+            },
+            error: function(xhr) {
+                let errorMessage = 'Failed to load match details';
+                if (xhr.status === 401) {
+                    errorMessage = 'Please login again';
+                }
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: errorMessage
+                });
+            }
+        });
+    };
+
+    function showEditMatchModal(match) {
+        Swal.fire({
+            title: 'Edit Match',
+            html: `
+                <form id="matchForm" class="text-left">
+                    <div class="mb-4 border-b">
+                        <nav class="flex space-x-4" aria-label="Tabs">
+                            <button type="button" 
+                                    class="tab-button px-3 py-2 text-sm font-medium rounded-t-lg active" 
+                                    data-tab="basic">
+                                Basic Info
+                            </button>
+                            <button type="button" 
+                                    class="tab-button px-3 py-2 text-sm font-medium rounded-t-lg" 
+                                    data-tab="firstHalf">
+                                First Half
+                            </button>
+                            <button type="button" 
+                                    class="tab-button px-3 py-2 text-sm font-medium rounded-t-lg" 
+                                    data-tab="secondHalf">
+                                Second Half
+                            </button>
+                        </nav>
+                    </div>
+
+                    <div class="tab-content" id="basicTab">
+                        <div class="p-4">
+                            <div class="flex items-center justify-between mb-6">
+                                <div class="flex items-center space-x-4 flex-1">
+                                    <div class="text-center flex-1">
+                                        <div class="flex flex-col items-center">
+                                            <span class="px-2 py-1 ${match.location === 'home' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'} rounded-full text-xs mb-2">
+                                                ${match.location === 'home' ? 'Home' : 'Away'}
+                                            </span>
+                                            <img src="${match.teamLogo || 'https://via.placeholder.com/64'}" 
+                                                 class="w-16 h-16 rounded-lg object-cover mb-2" 
+                                                 alt="${match.teamName}">
+                                            <div class="mb-4">
+                                                <label class="block text-sm font-medium text-gray-700 mb-1">Team</label>
+                                                <select id="teamId" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary">
+                                                    <option value="${match.teamId}">${match.teamName}</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="text-center px-8">
+                                        <div class="text-2xl font-bold text-primary mb-4">VS</div>
+                                        <div class="mb-4">
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Location</label>
+                                            <select id="location" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary">
+                                                <option value="home" ${match.location === 'home' ? 'selected' : ''}>Home</option>
+                                                <option value="away" ${match.location === 'away' ? 'selected' : ''}>Away</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-4">
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Venue</label>
+                                            <input type="text" id="venue" value="${match.venue || ''}" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary">
+                                        </div>
+                                    </div>
+                                    <div class="text-center flex-1">
+                                        <div class="flex flex-col items-center">
+                                            <span class="px-2 py-1 ${match.location === 'home' ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800'} rounded-full text-xs mb-2">
+                                                ${match.location === 'home' ? 'Away' : 'Home'}
+                                            </span>
+                                            <img src="${match.opponentTeamLogo || 'https://via.placeholder.com/64'}" 
+                                                 class="w-16 h-16 rounded-lg object-cover mb-2" 
+                                                 alt="${match.opponentTeamName}">
+                                            <div class="mb-4">
+                                                <label class="block text-sm font-medium text-gray-700 mb-1">Opponent Team</label>
+                                                <select id="opponentTeamId" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary">
+                                                    <option value="${match.opponentTeamId}">${match.opponentTeamName}</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-3 gap-4">
+                                <div class="mb-4">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Date</label>
+                                    <input type="date" id="dateOfMatch" value="${match.dateOfMatch}" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary">
+                                </div>
+                                <div class="mb-4">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">K/O Time</label>
+                                    <input type="time" id="koTime" value="${match.koTime || ''}" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary">
+                                </div>
+                                <div class="mb-4">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Final Score</label>
+                                    <input type="text" id="score" value="${match.score || ''}" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary" placeholder="e.g. 21-14">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content hidden" id="firstHalfTab">
+                        <div class="p-4">
+                            <div class="grid grid-cols-2 gap-6">
+                                <div class="border rounded-lg p-4">
+                                    <h4 class="font-medium text-gray-900 mb-3">${match.teamName}</h4>
+                                    <div class="mb-4">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Scores and Comments</label>
+                                        <textarea id="firstHalfHomeComments" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary" rows="3">${match.firstHalfHomeComments || ''}</textarea>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Points For</label>
+                                        <input type="number" id="firstHalfHomePoints" value="${match.firstHalfHomePoints ?? ''}" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary">
+                                    </div>
+                                </div>
+                                <div class="border rounded-lg p-4">
+                                    <h4 class="font-medium text-gray-900 mb-3">${match.opponentTeamName}</h4>
+                                    <div class="mb-4">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Scores and Comments</label>
+                                        <textarea id="firstHalfAwayComments" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary" rows="3">${match.firstHalfAwayComments || ''}</textarea>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Points Against</label>
+                                        <input type="number" id="firstHalfAwayPoints" value="${match.firstHalfAwayPoints ?? ''}" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content hidden" id="secondHalfTab">
+                        <div class="p-4">
+                            <div class="grid grid-cols-2 gap-6">
+                                <div class="border rounded-lg p-4">
+                                    <h4 class="font-medium text-gray-900 mb-3">${match.teamName}</h4>
+                                    <div class="mb-4">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Scores and Comments</label>
+                                        <textarea id="secondHalfHomeComments" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary" rows="3">${match.secondHalfHomeComments || ''}</textarea>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Points For</label>
+                                        <input type="number" id="secondHalfHomePoints" value="${match.secondHalfHomePoints ?? ''}" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary">
+                                    </div>
+                                </div>
+                                <div class="border rounded-lg p-4">
+                                    <h4 class="font-medium text-gray-900 mb-3">${match.opponentTeamName}</h4>
+                                    <div class="mb-4">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Scores and Comments</label>
+                                        <textarea id="secondHalfAwayComments" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary" rows="3">${match.secondHalfAwayComments || ''}</textarea>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Points Against</label>
+                                        <input type="number" id="secondHalfAwayPoints" value="${match.secondHalfAwayPoints ?? ''}" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            `,
+            showCancelButton: true,
+            confirmButtonText: 'Update',
+            confirmButtonColor: '#2F5233',
+            cancelButtonText: 'Cancel',
+            width: '800px',
+            didOpen: () => {
+                // Add tab switching functionality
+                const tabButtons = document.querySelectorAll('.tab-button');
+                const tabContents = document.querySelectorAll('.tab-content');
+
+                tabButtons.forEach(button => {
+                    button.addEventListener('click', () => {
+                        // Remove active class from all buttons and contents
+                        tabButtons.forEach(btn => {
+                            btn.classList.remove('active', 'bg-primary', 'text-white');
+                            btn.classList.add('text-gray-500', 'hover:text-gray-700');
+                        });
+                        tabContents.forEach(content => content.classList.add('hidden'));
+
+                        // Add active class to clicked button and show corresponding content
+                        button.classList.add('active', 'bg-primary', 'text-white');
+                        button.classList.remove('text-gray-500', 'hover:text-gray-700');
+                        document.getElementById(button.dataset.tab + 'Tab').classList.remove('hidden');
+                    });
+                });
+
+                // Set initial active state
+                document.querySelector('.tab-button[data-tab="basic"]').classList.add('bg-primary', 'text-white');
+                document.querySelector('.tab-button[data-tab="basic"]').classList.remove('text-gray-500', 'hover:text-gray-700');
+            },
+            preConfirm: () => {
+                const data = {
+                    id: match.id,
+                    teamId: document.getElementById('teamId').value,
+                    teamName: match.teamName,
+                    teamLogo: match.teamLogo,
+                    opponentTeamId: document.getElementById('opponentTeamId').value,
+                    opponentTeamName: match.opponentTeamName,
+                    opponentTeamLogo: match.opponentTeamLogo,
+                    dateOfMatch: document.getElementById('dateOfMatch').value,
+                    location: document.getElementById('location').value,
+                    venue: document.getElementById('venue').value,
+                    koTime: document.getElementById('koTime').value,
+                    score: document.getElementById('score').value,
+                    result: match.result,
+                    // First Half Data
+                    firstHalfHomeComments: document.getElementById('firstHalfHomeComments').value,
+                    firstHalfAwayComments: document.getElementById('firstHalfAwayComments').value,
+                    firstHalfHomePoints: document.getElementById('firstHalfHomePoints').value,
+                    firstHalfAwayPoints: document.getElementById('firstHalfAwayPoints').value,
+                    // Second Half Data
+                    secondHalfHomeComments: document.getElementById('secondHalfHomeComments').value,
+                    secondHalfAwayComments: document.getElementById('secondHalfAwayComments').value,
+                    secondHalfHomePoints: document.getElementById('secondHalfHomePoints').value,
+                    secondHalfAwayPoints: document.getElementById('secondHalfAwayPoints').value
+                };
+
+                if (!data.teamId || !data.opponentTeamId || !data.dateOfMatch || !data.location || !data.venue) {
+                    Swal.showValidationMessage('Please fill in all required fields');
+                    return false;
+                }
+
+                return data;
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                updateMatch(result.value);
+            }
+        });
+
+        // Load teams for dropdowns
+        loadTeams();
+    }
+
+    function updateMatch(data) {
+        // Map the data back to the API expected format
+        const apiData = {
+            id: data.id,
+            teamId: data.teamId,
+            opponentTeamId: data.opponentTeamId,
+            location: data.location,
+            venue: data.venue,
+            dateOfMatch: data.dateOfMatch,
+            koTime: data.koTime,
+            result: data.result,
+            score: data.score,
+            // First Half Data
+            firstHalf: data.firstHalfHomeComments,
+            firstHalfPointsFor: parseInt(data.firstHalfHomePoints) || 0,
+            firstHalfPointsAgainst: parseInt(data.firstHalfAwayPoints) || 0,
+            firstHalfOpponent: data.firstHalfAwayComments,
+            // Second Half Data
+            secondHalf: data.secondHalfHomeComments,
+            secondHalfPointsFor: parseInt(data.secondHalfHomePoints) || 0,
+            secondHalfPointsAgainst: parseInt(data.secondHalfAwayPoints) || 0,
+            secondHalfOpponent: data.secondHalfAwayComments
+        };
+
+        $.ajax({
+            url: 'http://localhost:9000/match',
+            method: 'PUT',
+            headers: {
+                'Authorization': 'Bearer ' + localStorage.getItem('token'),
+                'Content-Type': 'application/json'
+            },
+            data: JSON.stringify(apiData),
+            success: function(response) {
+                if (response.code === 200) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Success',
+                        text: 'Match updated successfully',
+                        timer: 1500,
+                        showConfirmButton: false
+                    }).then(() => {
+                        loadMatches(currentPage);
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: response.message || 'Failed to update match'
+                    });
+                }
+            },
+            error: function(xhr) {
+                let errorMessage = 'Failed to update match';
+                if (xhr.status === 401) {
+                    errorMessage = 'Please login again';
+                } else if (xhr.status === 500) {
+                    errorMessage = xhr.responseJSON?.message || 'Server error occurred';
+                }
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: errorMessage
+                });
+            }
+        });
+    }
+
+    window.deleteMatch = function(id) {
+        Swal.fire({
+            title: 'Delete Match',
+            text: 'Are you sure you want to delete this match?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Delete',
+            confirmButtonColor: '#dc2626',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: `http://localhost:9000/match/${id}`,
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': 'Bearer ' + localStorage.getItem('token')
+                    },
+                    success: function(response) {
+                        if (response.code === 200) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Success',
+                                text: 'Match deleted successfully',
+                                timer: 1500,
+                                showConfirmButton: false
+                            }).then(() => {
+                                // If we're on the last page and deleted the last item, go to previous page
+                                const currentRecordCount = $('#matchGrid > div').length;
+                                if (currentRecordCount === 1 && currentPage > 1) {
+                                    loadMatches(currentPage - 1);
+                                } else {
+                                    loadMatches(currentPage);
+                                }
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: response.message || 'Failed to delete match'
+                            });
+                        }
+                    },
+                    error: function(xhr) {
+                        let errorMessage = 'Failed to delete match';
+                        if (xhr.status === 401) {
+                            errorMessage = 'Please login again';
+                        } else if (xhr.status === 500) {
+                            errorMessage = xhr.responseJSON?.message || 'Server error occurred';
+                        }
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: errorMessage
+                        });
+                    }
+                });
+            }
+        });
+    };
+
+    // Helper function to format date time
+    function formatDateTime(dateTimeStr) {
+        const date = new Date(dateTimeStr);
+        return date.toLocaleString('en-GB', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+        });
+    }
+
+    // Search functionality
+    let searchTimeout;
+    $('#searchInput').on('input', function() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+            loadMatches(1);
+        }, 300);
+    });
+})();</script> 

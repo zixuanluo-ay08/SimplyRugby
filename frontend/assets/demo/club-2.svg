@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img">
+<title>Rovers club badge</title>
+<path fill="#112948" d="M12 21Q80 -10 148 21V72Q148 122 80 156Q12 122 12 72Z"/>
+<path fill="#277f9d" stroke="#9ceaf3" stroke-width="4" d="M22 28Q80 2 138 28V72Q138 116 80 145Q22 116 22 72Z"/>
+<path fill="#112948" d="M24 72 136 28V71Q136 113 80 143Q24 114 24 72Z" opacity=".62"/>
+<g fill="#9ceaf3"><path d="M29 75 66 66 80 32 95 65 131 75 95 84 80 118 66 84Z"/><path d="M80 52 92 75 80 99 68 75Z" fill="#112948"/></g><path d="M69 123H91L80 131Z" fill="#9ceaf3"/>
+</svg>

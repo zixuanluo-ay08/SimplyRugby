@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rugby Match Center Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#006847',
+                        secondary: '#1E293B'
+                    },
+                    borderRadius: {
+                        'none': '0px',
+                        'sm': '2px',
+                        DEFAULT: '4px',
+                        'md': '8px',
+                        'lg': '12px',
+                        'xl': '16px',
+                        '2xl': '20px',
+                        '3xl': '24px',
+                        'full': '9999px',
+                        'button': '4px'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            min-height: 100vh;
+            width: 100%;
+            background-color: #EBEDF0;
+            margin: 0;
+            padding: 0;
+        }
+        .login-container {
+            width: 100%;
+            max-width: 400px;
+            padding: 2rem;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #4B5563;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #D1D5DB;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #2F5233;
+            box-shadow: 0 0 0 2px rgba(47, 82, 51, 0.1);
+        }
+        .btn-primary {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: #2F5233;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .btn-primary:hover {
+            background-color: #1F3A1F;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .text-primary {
+            color: #2F5233;
+        }
+        .text-sm {
+            font-size: 0.875rem;
+        }
+        .mt-4 {
+            margin-top: 1rem;
+        }
+        .mb-6 {
+            margin-bottom: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+<div class="w-full h-screen flex items-center justify-center relative" style="background-image: url('https://ai-public.mastergo.com/ai/img_res/2d66e6845313dfd42a4972d363842341.jpg'); background-size: cover;">
+    <div class="absolute inset-0 bg-black/30 backdrop-blur-sm"></div>
+    <div class="relative w-[90%] max-w-[480px] bg-white rounded-lg shadow-2xl p-10 space-y-8">
+        <div class="text-center space-y-4">
+            <h1 class="font-['Pacifico'] text-4xl text-primary">Simply Rugby</h1>
+            <h2 class="text-2xl font-semibold text-gray-800">Welcome to Rugby Match Center</h2>
+            <p class="text-gray-500">Sign in to access your account</p>
+        </div>
+        <form class="space-y-6" id="loginForm">
+            <div class="space-y-4">
+                <div class="relative">
+                    <i class="fas fa-user absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                    <input type="text" name="userName" placeholder="Username" class="w-full pl-12 pr-4 py-3 bg-gray-50 border-none rounded-button focus:ring-2 focus:ring-primary/20 focus:outline-none text-sm" required>
+                </div>
+                <div class="relative">
+                    <i class="fas fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                    <input type="password" name="password" placeholder="Password" class="w-full pl-12 pr-4 py-3 bg-gray-50 border-none rounded-button focus:ring-2 focus:ring-primary/20 focus:outline-none text-sm" required>
+                </div>
+            </div>
+
+            <button type="submit" class="w-full bg-primary text-white py-3 rounded-button hover:bg-primary/90 transition-colors whitespace-nowrap">Sign In</button>
+        </form>
+        <div class="text-center space-y-4">
+            <p class="text-gray-600">
+                New to Rugby Match Center?
+                <a href="./register.html" class="text-primary hover:text-primary/80">Create an account</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    $('#loginForm').on('submit', function(e) {
+        e.preventDefault();
+        
+        const userName = $('input[name="userName"]').val().trim();
+        const password = $('input[name="password"]').val().trim();
+        
+        // Validate form
+        if (!userName || !password) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Oops...',
+                text: 'Please fill in all required fields',
+                confirmButtonColor: '#006847'
+            });
+            return;
+        }
+        
+        // Show loading status
+        Swal.fire({
+            title: 'Logging in...',
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+        
+        // Send login request
+        $.ajax({
+            url: 'http://localhost:9000/member/login',
+            method: 'POST',
+            data: {
+                userName: userName,
+                password: password
+            },
+            success: function(response) {
+                if (response.code === 200) {
+                    // Save token
+                    localStorage.setItem('token', response.data.token);
+                    // Show success message and automatically redirect
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Welcome back!',
+                        text: 'Login successful',
+                        showConfirmButton: false,
+                        timer: 1500,
+                        willClose: () => {
+                            window.location.href = './index.html';
+                        }
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Login Failed',
+                        text: response.message || 'Something went wrong',
+                        confirmButtonColor: '#006847'
+                    });
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Login error:', error);
+                let errorMessage = 'Login failed. Please try again later.';
+                if (xhr.status === 401) {
+                    errorMessage = 'Invalid username or password';
+                } else if (xhr.status === 500) {
+                    errorMessage = 'System error, please try again later';
+                }
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: errorMessage,
+                    confirmButtonColor: '#006847'
+                });
+            }
+        });
+    });
+});
+</script>
+</body>
+</html>

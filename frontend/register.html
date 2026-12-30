@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rugby Match Center - Register</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#006847',
+                        secondary: '#1E293B'
+                    },
+                    borderRadius: {
+                        'none': '0px',
+                        'sm': '2px',
+                        DEFAULT: '4px',
+                        'md': '8px',
+                        'lg': '12px',
+                        'xl': '16px',
+                        '2xl': '20px',
+                        '3xl': '24px',
+                        'full': '9999px',
+                        'button': '4px'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            min-height: 100vh;
+            width: 100%;
+            background-color: #EBEDF0;
+            margin: 0;
+            padding: 0;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #4B5563;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #D1D5DB;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #2F5233;
+            box-shadow: 0 0 0 2px rgba(47, 82, 51, 0.1);
+        }
+        .btn-primary {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: #2F5233;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .btn-primary:hover {
+            background-color: #1F3A1F;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .text-primary {
+            color: #2F5233;
+        }
+        .text-sm {
+            font-size: 0.875rem;
+        }
+        .hidden {
+            display: none;
+        }
+        .section-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #1F2937;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #E5E7EB;
+        }
+        .input-group {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+        .input-group i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6B7280;
+            width: 1.25rem;
+            text-align: center;
+        }
+        .input-group input, .input-group select, .input-group textarea {
+            padding-left: 3rem;
+            padding-right: 1rem;
+            height: 2.75rem;
+            border-radius: 0.375rem;
+            border: 1px solid #E5E7EB;
+            background-color: #F9FAFB;
+            transition: all 0.2s;
+        }
+        .input-group input:focus, .input-group select:focus, .input-group textarea:focus {
+            border-color: #2F5233;
+            box-shadow: 0 0 0 2px rgba(47, 82, 51, 0.1);
+            background-color: #FFFFFF;
+        }
+        .input-group textarea {
+            height: 6.5rem !important;
+            resize: none;
+            padding-top: 0.75rem;
+        }
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            position: relative;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .step-indicator::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background-color: #E5E7EB;
+            z-index: 1;
+        }
+        .step {
+            position: relative;
+            z-index: 2;
+            background-color: white;
+            width: 2rem;
+            height: 2rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #6B7280;
+            border: 2px solid #E5E7EB;
+        }
+        .step.active {
+            background-color: #2F5233;
+            color: white;
+            border-color: #2F5233;
+        }
+        .step.completed {
+            background-color: #2F5233;
+            color: white;
+            border-color: #2F5233;
+        }
+        .step-label {
+            position: absolute;
+            top: 2.75rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.75rem;
+            color: #6B7280;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+<div class="w-full h-screen flex items-center justify-center relative" style="background-image: url('https://ai-public.mastergo.com/ai/img_res/2d66e6845313dfd42a4972d363842341.jpg'); background-size: cover;">
+    <div class="absolute inset-0 bg-black/30 backdrop-blur-sm"></div>
+    <div class="relative w-[90%] max-w-[800px] bg-white rounded-lg shadow-2xl p-8 ml-8">
+        <div class="text-center mb-8">
+            <h1 class="font-['Pacifico'] text-4xl text-primary mb-2">Simply Rugby</h1>
+            <h2 class="text-2xl font-semibold text-gray-800 mb-1">Create Your Account</h2>
+            <p class="text-gray-500">Join our rugby community</p>
+        </div>
+
+        <div class="step-indicator">
+            <div class="step active" data-step="1">
+                1
+                <span class="step-label">Basic Info</span>
+            </div>
+            <div class="step" data-step="2">
+                2
+                <span class="step-label">Member Type</span>
+            </div>
+            <div class="step" data-step="3">
+                3
+                <span class="step-label">Guardian Info</span>
+            </div>
+            <div class="step" data-step="4">
+                4
+                <span class="step-label">Health Info</span>
+            </div>
+        </div>
+
+        <form class="space-y-6" id="registerForm">
+            <!-- Step 1: Basic Information -->
+            <div id="step1" class="step-content">
+                <div class="grid grid-cols-2 gap-6 max-w-xl mx-auto mr-14">
+                    <div class="space-y-4">
+                        <div class="input-group">
+                            <i class="fas fa-user"></i>
+                            <input type="text" name="user_name" placeholder="Username" required>
+                        </div>
+                        <div class="input-group">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" name="password" placeholder="Password" required>
+                        </div>
+                        <div class="input-group">
+                            <i class="fas fa-user"></i>
+                            <input type="text" name="name" placeholder="Full Name" required>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="input-group">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" name="email" placeholder="Email">
+                        </div>
+                        <div class="input-group">
+                            <i class="fas fa-phone"></i>
+                            <input type="tel" name="mobile_number" placeholder="Mobile Number">
+                        </div>
+                        <div class="input-group">
+                            <i class="fas fa-birthday-cake"></i>
+                            <input type="date" name="date_of_birth">
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-end mt-6">
+                    <button type="button" class="bg-primary text-white px-6 py-2 rounded-button hover:bg-primary/90 transition-colors" onclick="nextStep(1)">Next</button>
+                </div>
+            </div>
+
+            <!-- Step 2: Member Type and Additional Info -->
+            <div id="step2" class="step-content hidden">
+                <div class="grid grid-cols-2 gap-6 max-w-xl mx-auto mr-8">
+                    <div class="space-y-4">
+                        <div class="input-group">
+                            <i class="fas fa-user-tag"></i>
+                            <select name="member_type" id="memberType" required>
+                                <option value="">Select Member Type</option>
+                                <option value="Non-player Member">Non-player Member</option>
+                                <option value="Player Member">Player Member</option>
+                                <option value="Coach">Coach</option>
+                                <option value="Schedule Assistant">Schedule Assistant</option>
+                                <option value="Chairman">Chairman</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <i class="fas fa-home"></i>
+                            <input type="text" name="address" placeholder="Address">
+                        </div>
+                        <div class="input-group">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <input type="text" name="postcode" placeholder="Postcode">
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="input-group">
+                            <i class="fas fa-id-card"></i>
+                            <input type="text" name="sru_number" placeholder="SRU Number">
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-between mt-6">
+                    <button type="button" class="bg-gray-200 text-gray-700 px-6 py-2 rounded-button hover:bg-gray-300 transition-colors" onclick="prevStep(2)">Back</button>
+                    <div>
+                        <button type="button" id="step2NextButton" class="bg-primary text-white px-6 py-2 rounded-button hover:bg-primary/90 transition-colors hidden" onclick="nextStep(2)">Next</button>
+                        <button type="submit" id="step2SubmitButton" class="bg-primary text-white px-6 py-2 rounded-button hover:bg-primary/90 transition-colors hidden">Create Account</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Player Information -->
+            <div id="step3" class="step-content hidden">
+                <div id="playerInfo" class="space-y-6 max-w-xl mx-auto mr-8">
+                    <div class="input-group">
+                        <i class="fas fa-running"></i>
+                        <select name="position" class="player-field">
+                            <option value="">Select Position</option>
+                            <option value="Full back">Full back</option>
+                            <option value="Wing">Wing</option>
+                            <option value="Centre">Centre</option>
+                            <option value="Fly half">Fly half</option>
+                            <option value="Scrum half">Scrum half</option>
+                            <option value="Hooker">Hooker</option>
+                            <option value="Prop">Prop</option>
+                            <option value="2nd row">2nd row</option>
+                            <option value="Back row">Back row</option>
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-6">
+                        <div class="space-y-4">
+                            <div class="section-title">Guardian 1 Information</div>
+                            <div class="input-group">
+                                <i class="fas fa-user"></i>
+                                <input type="text" name="guardian1_name" placeholder="Guardian 1 Name" class="player-field">
+                            </div>
+                            <div class="input-group">
+                                <i class="fas fa-user-friends"></i>
+                                <select name="guardian1_relationship" class="player-field">
+                                    <option value="">Select Relationship</option>
+                                    <option value="Father">Father</option>
+                                    <option value="Mother">Mother</option>
+                                    <option value="Stepfather">Stepfather</option>
+                                    <option value="Stepmother">Stepmother</option>
+                                    <option value="Grandfather">Grandfather</option>
+                                    <option value="Grandmother">Grandmother</option>
+                                    <option value="Uncle">Uncle</option>
+                                    <option value="Aunt">Aunt</option>
+                                    <option value="Legal Guardian">Legal Guardian</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <i class="fas fa-phone"></i>
+                                <input type="tel" name="guardian1_tel" placeholder="Telephone Number" class="player-field">
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div class="section-title">Guardian 2 Information</div>
+                            <div class="input-group">
+                                <i class="fas fa-user"></i>
+                                <input type="text" name="guardian2_name" placeholder="Guardian 2 Name" class="player-field">
+                            </div>
+                            <div class="input-group">
+                                <i class="fas fa-user-friends"></i>
+                                <select name="guardian2_relationship" class="player-field">
+                                    <option value="">Select Relationship</option>
+                                    <option value="Father">Father</option>
+                                    <option value="Mother">Mother</option>
+                                    <option value="Stepfather">Stepfather</option>
+                                    <option value="Stepmother">Stepmother</option>
+                                    <option value="Grandfather">Grandfather</option>
+                                    <option value="Grandmother">Grandmother</option>
+                                    <option value="Uncle">Uncle</option>
+                                    <option value="Aunt">Aunt</option>
+                                    <option value="Legal Guardian">Legal Guardian</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <i class="fas fa-phone"></i>
+                                <input type="tel" name="guardian2_tel" placeholder="Telephone Number" class="player-field">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-between mt-6">
+                    <button type="button" class="bg-gray-200 text-gray-700 px-6 py-2 rounded-button hover:bg-gray-300 transition-colors" onclick="prevStep(3)">Back</button>
+                    <button type="button" class="bg-primary text-white px-6 py-2 rounded-button hover:bg-primary/90 transition-colors" onclick="nextStep(3)">Next</button>
+                </div>
+            </div>
+
+            <!-- Step 4: Health Information -->
+            <div id="step4" class="step-content hidden">
+                <div class="grid grid-cols-2 gap-6 max-w-xl mx-auto mr-8">
+                    <div class="space-y-4">
+                        <div class="section-title">Doctor Information</div>
+                        <div class="input-group">
+                            <i class="fas fa-user-md"></i>
+                            <input type="text" name="doctor_name" placeholder="Doctor Name" class="player-field">
+                        </div>
+                        <div class="input-group">
+                            <i class="fas fa-phone"></i>
+                            <input type="tel" name="doctor_tel" placeholder="Doctor Telephone" class="player-field">
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="section-title">Health Information</div>
+                        <div class="input-group">
+                            <i class="fas fa-heartbeat"></i>
+                            <textarea name="known_health_issues" placeholder="Known Health Issues" class="player-field"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-between mt-6">
+                    <button type="button" class="bg-gray-200 text-gray-700 px-6 py-2 rounded-button hover:bg-gray-300 transition-colors" onclick="prevStep(4)">Back</button>
+                    <button type="submit" class="bg-primary text-white px-6 py-2 rounded-button hover:bg-primary/90 transition-colors">Create Account</button>
+                </div>
+            </div>
+        </form>
+
+        <div class="text-center mt-6">
+            <p class="text-gray-600">
+                Already have an account?
+                <a href="login.html" class="text-primary hover:text-primary/80">Sign In</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentStep = 1;
+    const totalSteps = 4;
+    let isPlayerMember = false;
+
+    function updateStepIndicator() {
+        document.querySelectorAll('.step').forEach((step, index) => {
+            if (index + 1 < currentStep) {
+                step.classList.add('completed');
+                step.classList.remove('active');
+            } else if (index + 1 === currentStep) {
+                step.classList.add('active');
+                step.classList.remove('completed');
+            } else {
+                step.classList.remove('active', 'completed');
+            }
+        });
+
+        // Hide step 3 and 4 if not a player member
+        const step3 = document.querySelector('.step[data-step="3"]');
+        const step4 = document.querySelector('.step[data-step="4"]');
+        if (!isPlayerMember) {
+            step3.classList.add('hidden');
+            step4.classList.add('hidden');
+        } else {
+            step3.classList.remove('hidden');
+            step4.classList.remove('hidden');
+        }
+    }
+
+    function validateStep1() {
+        const requiredFields = ['user_name', 'password', 'name'];
+        let isValid = true;
+        
+        requiredFields.forEach(fieldName => {
+            const field = document.querySelector(`input[name="${fieldName}"]`);
+            if (!field.value.trim()) {
+                isValid = false;
+                field.classList.add('border-red-500');
+                field.classList.remove('border-gray-200');
+            } else {
+                field.classList.remove('border-red-500');
+                field.classList.add('border-gray-200');
+            }
+        });
+
+        if (!isValid) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Required Fields',
+                text: 'Please fill in all required fields',
+                confirmButtonColor: '#006847'
+            });
+        }
+        return isValid;
+    }
+
+    function validateStep2() {
+        const memberType = document.getElementById('memberType');
+        if (!memberType.value) {
+            memberType.classList.add('border-red-500');
+            memberType.classList.remove('border-gray-200');
+            Swal.fire({
+                icon: 'warning',
+                title: 'Member Type Required',
+                text: 'Please select a member type',
+                confirmButtonColor: '#006847'
+            });
+            return false;
+        }
+        memberType.classList.remove('border-red-500');
+        memberType.classList.add('border-gray-200');
+        return true;
+    }
+
+    function validateGuardians() {
+        const guardian1Name = document.querySelector('input[name="guardian1_name"]').value.trim();
+        const guardian1Relationship = document.querySelector('select[name="guardian1_relationship"]').value;
+        const guardian1Tel = document.querySelector('input[name="guardian1_tel"]').value.trim();
+        
+        const guardian2Name = document.querySelector('input[name="guardian2_name"]').value.trim();
+        const guardian2Relationship = document.querySelector('select[name="guardian2_relationship"]').value;
+        const guardian2Tel = document.querySelector('input[name="guardian2_tel"]').value.trim();
+
+        // If both guardians have information filled
+        if (guardian1Name && guardian1Relationship && guardian1Tel &&
+            guardian2Name && guardian2Relationship && guardian2Tel) {
+            
+            // Check if all fields are identical
+            if (guardian1Name === guardian2Name && 
+                guardian1Relationship === guardian2Relationship && 
+                guardian1Tel === guardian2Tel) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Invalid Guardian Information',
+                    text: 'Guardian 1 and Guardian 2 cannot have identical information',
+                    confirmButtonColor: '#006847'
+                });
+                return false;
+            }
+        }
+        return true;
+    }
+
+    function showStep(stepNumber) {
+        // Don't show step 4 if not a player member
+        if (stepNumber === 4 && !isPlayerMember) {
+            return;
+        }
+
+        document.querySelectorAll('.step-content').forEach(content => {
+            content.classList.add('hidden');
+        });
+        document.getElementById(`step${stepNumber}`).classList.remove('hidden');
+        currentStep = stepNumber;
+        updateStepIndicator();
+    }
+
+    function nextStep(current) {
+        if (current === 1 && !validateStep1()) {
+            return;
+        }
+        if (current === 2 && !validateStep2()) {
+            return;
+        }
+        if (current === 3 && !validateGuardians()) {
+            return;
+        }
+        if (current < totalSteps) {
+            // If not a player member and trying to go beyond step 2, submit the form instead
+            if (current === 2 && !isPlayerMember) {
+                document.getElementById('registerForm').submit();
+                return;
+            }
+            showStep(current + 1);
+        }
+    }
+
+    function prevStep(current) {
+        if (current > 1) {
+            showStep(current - 1);
+        }
+    }
+
+    document.getElementById('memberType').addEventListener('change', function() {
+        isPlayerMember = this.value === 'Player Member';
+        
+        // Update step indicator visibility
+        updateStepIndicator();
+        
+        // Update step 2 buttons visibility
+        const nextButton = document.getElementById('step2NextButton');
+        const submitButton = document.getElementById('step2SubmitButton');
+        
+        // Update all player-specific fields required attribute
+        const playerFields = document.querySelectorAll('.player-field');
+        playerFields.forEach(field => {
+            if (isPlayerMember) {
+                field.setAttribute('required', '');
+                field.removeAttribute('disabled');
+            } else {
+                field.removeAttribute('required');
+                field.setAttribute('disabled', '');
+            }
+        });
+        
+        if (this.value) {  // If any member type is selected
+            if (isPlayerMember) {
+                nextButton.classList.remove('hidden');
+                submitButton.classList.add('hidden');
+            } else {
+                nextButton.classList.add('hidden');
+                submitButton.classList.remove('hidden');
+            }
+        } else {  // If no member type is selected
+            nextButton.classList.add('hidden');
+            submitButton.classList.add('hidden');
+        }
+        
+        // If not a player member and on step 3 or 4, go back to step 2
+        if (!isPlayerMember && (currentStep === 3 || currentStep === 4)) {
+            showStep(2);
+        }
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Collect basic information
+        const formData = {
+            userName: document.querySelector('input[name="user_name"]').value.trim(),
+            password: document.querySelector('input[name="password"]').value.trim(),
+            name: document.querySelector('input[name="name"]').value.trim(),
+            memberType: document.getElementById('memberType').value,
+            email: document.querySelector('input[name="email"]').value.trim(),
+            mobileNumber: document.querySelector('input[name="mobile_number"]').value.trim(),
+            address: document.querySelector('input[name="address"]').value.trim(),
+            postcode: document.querySelector('input[name="postcode"]').value.trim(),
+            sruNumber: document.querySelector('input[name="sru_number"]').value.trim(),
+            dateOfBirth: document.querySelector('input[name="date_of_birth"]').value,
+            avatar: "",
+            telNumber: ""
+        };
+
+        // Validate required fields
+        const requiredFields = ['userName', 'password', 'name', 'memberType', 'email', 'mobileNumber', 
+            'address', 'postcode', 'sruNumber', 'dateOfBirth'];
+        
+        for (const field of requiredFields) {
+            if (!formData[field]) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Required Field Missing',
+                    text: `Please fill in ${field.replace(/([A-Z])/g, ' $1').toLowerCase()}`,
+                    confirmButtonColor: '#006847'
+                });
+                return;
+            }
+        }
+
+        let requestData = { ...formData };
+
+        // Add player-specific information if memberType is Player Member
+        if (formData.memberType === 'Player Member') {
+            const position = document.querySelector('select[name="position"]').value;
+            if (!position) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Position Required',
+                    text: 'Please select a position',
+                    confirmButtonColor: '#006847'
+                });
+                return;
+            }
+
+            // Validate guardian information
+            const guardian1Name = document.querySelector('input[name="guardian1_name"]').value.trim();
+            const guardian1Relationship = document.querySelector('select[name="guardian1_relationship"]').value;
+            const guardian1Tel = document.querySelector('input[name="guardian1_tel"]').value.trim();
+
+            if (!guardian1Name || !guardian1Relationship || !guardian1Tel) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Guardian Information Required',
+                    text: 'Please fill in Guardian 1 information',
+                    confirmButtonColor: '#006847'
+                });
+                return;
+            }
+
+            // Create player data object
+            const playerData = {
+                position: position,
+                teamId: "",  // Maybe assigned by backend
+                guardian1Name: guardian1Name,
+                guardian1Relationship: guardian1Relationship,
+                guardian1Address: formData.address,  // Use main address as guardian address
+                guardian1Tel: guardian1Tel,
+                guardian2Name: document.querySelector('input[name="guardian2_name"]').value.trim(),
+                guardian2Relationship: document.querySelector('select[name="guardian2_relationship"]').value,
+                guardian2Address: formData.address,  // Use main address as guardian address
+                guardian2Tel: document.querySelector('input[name="guardian2_tel"]').value.trim(),
+                doctorName: document.querySelector('input[name="doctor_name"]').value.trim(),
+                doctorTel: document.querySelector('input[name="doctor_tel"]').value.trim(),
+                doctorAddress: "",  // Doctor address field
+                knownHealthIssues: document.querySelector('textarea[name="known_health_issues"]').value.trim()
+            };
+
+            // Validate doctor information
+            if (!playerData.doctorName || !playerData.doctorTel) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Doctor Information Required',
+                    text: 'Please fill in doctor information',
+                    confirmButtonColor: '#006847'
+                });
+                return;
+            }
+
+            // Merge basic information and player information
+            requestData = {
+                ...requestData,
+                ...playerData
+            };
+        }
+
+        // Show loading state
+        Swal.fire({
+            title: 'Creating Account...',
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+
+        // Send registration request
+        $.ajax({
+            url: 'http://localhost:9000/member/register',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(requestData),
+            success: function(response) {
+                if (response.code === 200) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Welcome!',
+                        text: 'Registration successful',
+                        showConfirmButton: false,
+                        timer: 1500,
+                        willClose: () => {
+                            window.location.href = 'login.html';
+                        }
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Registration Failed',
+                        text: response.msg || 'Something went wrong',
+                        confirmButtonColor: '#006847'
+                    });
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Registration error:', error);
+                let errorMessage = 'Registration failed. Please try again later.';
+                if (xhr.responseJSON) {
+                    switch (xhr.responseJSON.code) {
+                        case 404:
+                            errorMessage = 'Parameter validation failed';
+                            break;
+                        case 406:
+                            errorMessage = 'User already exists';
+                            break;
+                        case 500:
+                            errorMessage = 'System error';
+                            break;
+                        default:
+                            errorMessage = xhr.responseJSON.msg || 'Registration failed';
+                    }
+                }
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Registration Failed',
+                    text: errorMessage,
+                    confirmButtonColor: '#006847'
+                });
+            }
+        });
+    });
+
+    // Initialize step indicator
+    updateStepIndicator();
+</script>
+</body>
+</html> 

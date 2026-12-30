@@ -1,0 +1,4 @@
+# Allow only the reviewed demo scripts through the repository-wide *.sql rule.
+!/schema.sql
+!/demo-data.sql
+!/verify.sql

@@ -1,0 +1,562 @@
+<!-- Member List Page -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="mb-8">
+    <h2 class="text-2xl font-bold text-gray-900">Member Management</h2>
+    <p class="mt-1 text-sm text-gray-500">View and manage all club members</p>
+</div>
+
+<div class="bg-white rounded-lg border border-gray-200 mb-8">
+    <div class="p-6">
+        <div class="grid grid-cols-1 gap-6">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Search</label>
+                <div class="relative rounded-md shadow-sm">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-search text-gray-400"></i>
+                    </div>
+                    <input type="text" id="searchName" class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary sm:text-sm" placeholder="Search member name">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="bg-white rounded-lg border border-gray-200">
+    <div class="p-6 border-b border-gray-200">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <h3 class="text-lg font-medium text-gray-900">Member List</h3>
+                <span id="totalCount" class="bg-gray-100 text-gray-700 px-2 py-1 rounded text-sm">Total: 0</span>
+            </div>
+        </div>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Member Info</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">SRU Number</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="memberList" class="bg-white divide-y divide-gray-200">
+                <!-- Member list will be dynamically generated -->
+            </tbody>
+        </table>
+    </div>
+    <div class="px-6 py-4 border-t border-gray-200">
+        <div class="flex items-center justify-between">
+            <div class="text-sm text-gray-700" id="pageInfo">
+                Showing 0 to 0 of 0 entries
+            </div>
+            <div class="flex items-center space-x-2">
+                <button id="prevPage" class="inline-flex items-center px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                    Previous
+                </button>
+                <button id="nextPage" class="inline-flex items-center px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                    Next
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    let memberCurrentPage = 1;
+    const memberPageSize = 10;
+
+    function initMemberList() {
+        loadMembers();
+        
+        $('#searchName').off('input').on('input', debounce(function() {
+            memberCurrentPage = 1;
+            loadMembers();
+        }, 500));
+        
+        $('#prevPage').off('click').on('click', function() {
+            if (memberCurrentPage > 1) {
+                memberCurrentPage--;
+                loadMembers();
+            }
+        });
+        
+        $('#nextPage').off('click').on('click', function() {
+            memberCurrentPage++;
+            loadMembers();
+        });
+    }
+
+    function loadMembers() {
+        const searchName = $('#searchName').val();
+        $.ajax({
+            url: `http://localhost:9000/member/page?page=${memberCurrentPage}&pageSize=${memberPageSize}&name=${searchName}`,
+            method: 'GET',
+            headers: {
+                'Authorization': 'Bearer ' + localStorage.getItem('token')
+            },
+            success: function(response) {
+                if (response.code === 200) {
+                    renderMemberList(response.data);
+                    updatePagination(response.data);
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Error loading members:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Load Failed',
+                    text: 'Error occurred while loading member list',
+                    customClass: {
+                        popup: 'swal2-custom-popup'
+                    }
+                });
+            }
+        });
+    }
+
+    function renderMemberList(data) {
+        const $list = $('#memberList');
+        $list.empty();
+        
+        data.records.forEach(member => {
+            const row = `
+                <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <img class="h-10 w-10 rounded-full" src="${member.avatar || 'https://ai-public.mastergo.com/ai/img_res/9e210ea163e64783ea0cbead8df346d3.jpg'}" alt="">
+                            <div class="ml-4">
+                                <div class="text-sm font-medium text-gray-900">${member.name}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-900">${member.sruNumber || 'Not Set'}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-900">${member.email || 'Not Set'}</div>
+                        <div class="text-sm text-gray-500">${member.telNumber || member.mobileNumber || 'No Contact'}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${member.roleName === 'Player Member' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'}">
+                            ${member.roleName}
+                        </span>
+                        ${member.roleName === 'Player Member' && member.playerInfo ? `
+                            <div class="text-xs text-gray-500 mt-1">
+                                ${member.playerInfo.position || 'Position Not Set'}
+                            </div>
+                            <div class="text-xs text-gray-500">
+                                ${member.playerInfo.team ? member.playerInfo.team.teamName : 'Team Not Assigned'}
+                            </div>
+                        ` : ''}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <button onclick="window.viewMemberDetail('${member.id}')" class="text-primary hover:text-primary-dark">View Details</button>
+                    </td>
+                </tr>
+            `;
+            $list.append(row);
+        });
+    }
+
+    function updatePagination(data) {
+        $('#totalCount').text(`Total: ${data.total}`);
+        $('#pageInfo').text(`Showing ${(memberCurrentPage - 1) * memberPageSize + 1} to ${Math.min(memberCurrentPage * memberPageSize, data.total)} of ${data.total} entries`);
+        $('#prevPage').prop('disabled', memberCurrentPage === 1);
+        $('#nextPage').prop('disabled', memberCurrentPage === data.pages);
+    }
+
+    function debounce(func, wait) {
+        let timeout;
+        return function() {
+            const context = this;
+            const args = arguments;
+            clearTimeout(timeout);
+            timeout = setTimeout(() => {
+                func.apply(context, args);
+            }, wait);
+        };
+    }
+
+    window.viewMemberDetail = function(id) {
+        $.ajax({
+            url: `http://localhost:9000/member/detail/${id}`,
+            method: 'GET',
+            headers: {
+                'Authorization': 'Bearer ' + localStorage.getItem('token')
+            },
+            success: function(response) {
+                if (response.code === 200) {
+                    const member = response.data;
+                    let playerInfoHtml = '';
+                    let modalWidth = 600; // Default width for non-player members
+                    
+                    if (member.roleName === 'Player Member') {
+                        modalWidth = 1000; // Wider modal for players
+                        const playerInfo = member.playerInfo || {};
+                        const team = playerInfo.team || { teamName: 'Not Assigned', coachName: 'Not Assigned' };
+                        const skills = playerInfo.skills || {};
+                        
+                        playerInfoHtml = `
+                            <div class="mt-4 pt-4 border-t">
+                                <div class="border-b border-gray-200">
+                                    <nav class="flex -mb-px space-x-8" id="playerDetailTabs">
+                                        <button class="tab-btn active border-b-2 border-primary py-2 px-1 text-sm font-medium text-primary" data-tab="basic">
+                                            Basic Info
+                                        </button>
+                                        <button class="tab-btn border-b-2 border-transparent py-2 px-1 text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300" data-tab="guardian">
+                                            Guardian Info
+                                        </button>
+                                        <button class="tab-btn border-b-2 border-transparent py-2 px-1 text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300" data-tab="medical">
+                                            Medical Info
+                                        </button>
+                                        <button class="tab-btn border-b-2 border-transparent py-2 px-1 text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300" data-tab="skills">
+                                            Skills
+                                        </button>
+                                    </nav>
+                                </div>
+
+                                <div class="tab-content active mt-4" id="basic-tab">
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <p class="text-sm text-gray-500">Position</p>
+                                            <p class="text-sm font-medium">${playerInfo.position || 'Not Set'}</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm text-gray-500">Team</p>
+                                            <p class="text-sm font-medium">${team.teamName}</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm text-gray-500">Coach</p>
+                                            <p class="text-sm font-medium">${team.coachName}</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="tab-content hidden mt-4" id="guardian-tab">
+                                    <div class="space-y-6">
+                                        <div>
+                                            <h4 class="text-lg font-medium mb-3">Guardian 1</h4>
+                                            <div class="grid grid-cols-2 gap-4">
+                                                <div>
+                                                    <p class="text-sm text-gray-500">Name</p>
+                                                    <p class="text-sm font-medium">${playerInfo.guardian1Name || 'Not Set'}</p>
+                                                </div>
+                                                <div>
+                                                    <p class="text-sm text-gray-500">Relationship</p>
+                                                    <p class="text-sm font-medium">${playerInfo.guardian1Relationship || 'Not Set'}</p>
+                                                </div>
+                                                <div>
+                                                    <p class="text-sm text-gray-500">Tel</p>
+                                                    <p class="text-sm font-medium">${playerInfo.guardian1Tel || 'Not Set'}</p>
+                                                </div>
+                                                <div class="col-span-2">
+                                                    <p class="text-sm text-gray-500">Address</p>
+                                                    <p class="text-sm font-medium">${playerInfo.guardian1Address || 'Not Set'}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div>
+                                            <h4 class="text-lg font-medium mb-3">Guardian 2</h4>
+                                            <div class="grid grid-cols-2 gap-4">
+                                                <div>
+                                                    <p class="text-sm text-gray-500">Name</p>
+                                                    <p class="text-sm font-medium">${playerInfo.guardian2Name || 'Not Set'}</p>
+                                                </div>
+                                                <div>
+                                                    <p class="text-sm text-gray-500">Relationship</p>
+                                                    <p class="text-sm font-medium">${playerInfo.guardian2Relationship || 'Not Set'}</p>
+                                                </div>
+                                                <div>
+                                                    <p class="text-sm text-gray-500">Tel</p>
+                                                    <p class="text-sm font-medium">${playerInfo.guardian2Tel || 'Not Set'}</p>
+                                                </div>
+                                                <div class="col-span-2">
+                                                    <p class="text-sm text-gray-500">Address</p>
+                                                    <p class="text-sm font-medium">${playerInfo.guardian2Address || 'Not Set'}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="tab-content hidden mt-4" id="medical-tab">
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <p class="text-sm text-gray-500">Doctor Name</p>
+                                            <p class="text-sm font-medium">${playerInfo.doctorName || 'Not Set'}</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm text-gray-500">Doctor Tel</p>
+                                            <p class="text-sm font-medium">${playerInfo.doctorTel || 'Not Set'}</p>
+                                        </div>
+                                        <div class="col-span-2">
+                                            <p class="text-sm text-gray-500">Doctor Address</p>
+                                            <p class="text-sm font-medium">${playerInfo.doctorAddress || 'Not Set'}</p>
+                                        </div>
+                                        <div class="col-span-2">
+                                            <p class="text-sm text-gray-500">Known Health Issues</p>
+                                            <p class="text-sm font-medium">${playerInfo.knownHealthIssues || 'None'}</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="tab-content hidden mt-4" id="skills-tab">
+                                    <div class="grid grid-cols-3 gap-6">
+                                        <div class="border rounded-lg p-4">
+                                            <h5 class="font-medium mb-3">Passing Skills</h5>
+                                            <div class="h-48">
+                                                <canvas id="passingSkillsChart"></canvas>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="border rounded-lg p-4">
+                                            <h5 class="font-medium mb-3">Tackling Skills</h5>
+                                            <div class="h-48">
+                                                <canvas id="tacklingSkillsChart"></canvas>
+                                            </div>
+                                        </div>
+
+                                        <div class="border rounded-lg p-4">
+                                            <h5 class="font-medium mb-3">Kicking Skills</h5>
+                                            <div class="h-48">
+                                                <canvas id="kickingSkillsChart"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+
+                        // Add tab switching functionality after the modal is shown
+                        setTimeout(() => {
+                            const tabs = document.querySelectorAll('.tab-btn');
+                            const contents = document.querySelectorAll('.tab-content');
+                            
+                            tabs.forEach(tab => {
+                                tab.addEventListener('click', () => {
+                                    // Remove active classes
+                                    tabs.forEach(t => {
+                                        t.classList.remove('active', 'border-primary', 'text-primary');
+                                        t.classList.add('border-transparent', 'text-gray-500');
+                                    });
+                                    contents.forEach(c => c.classList.add('hidden'));
+                                    
+                                    // Add active classes
+                                    tab.classList.add('active', 'border-primary', 'text-primary');
+                                    tab.classList.remove('border-transparent', 'text-gray-500');
+                                    const targetTab = document.getElementById(`${tab.dataset.tab}-tab`);
+                                    targetTab.classList.remove('hidden');
+
+                                    // If switching to skills tab, initialize charts
+                                    if (tab.dataset.tab === 'skills') {
+                                        // Passing Skills Chart
+                                        new Chart(document.getElementById('passingSkillsChart'), {
+                                            type: 'radar',
+                                            data: {
+                                                labels: ['Standard Pass', 'Spin Pass', 'Pop Pass'],
+                                                datasets: [{
+                                                    label: 'Passing Skills',
+                                                    data: [
+                                                        skills.passingStandard || 0,
+                                                        skills.passingSpin || 0,
+                                                        skills.passingPop || 0
+                                                    ],
+                                                    fill: true,
+                                                    backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                                                    borderColor: 'rgb(59, 130, 246)',
+                                                    pointBackgroundColor: 'rgb(59, 130, 246)',
+                                                    pointBorderColor: '#fff',
+                                                    pointHoverBackgroundColor: '#fff',
+                                                    pointHoverBorderColor: 'rgb(59, 130, 246)'
+                                                }]
+                                            },
+                                            options: {
+                                                elements: {
+                                                    line: {
+                                                        borderWidth: 3
+                                                    }
+                                                },
+                                                scales: {
+                                                    r: {
+                                                        angleLines: {
+                                                            display: true
+                                                        },
+                                                        suggestedMin: 0,
+                                                        suggestedMax: 5
+                                                    }
+                                                }
+                                            }
+                                        });
+
+                                        // Tackling Skills Chart
+                                        new Chart(document.getElementById('tacklingSkillsChart'), {
+                                            type: 'radar',
+                                            data: {
+                                                labels: ['Front Tackle', 'Rear Tackle', 'Side Tackle', 'Scrabble Tackle'],
+                                                datasets: [{
+                                                    label: 'Tackling Skills',
+                                                    data: [
+                                                        skills.tacklingFront || 0,
+                                                        skills.tacklingRear || 0,
+                                                        skills.tacklingSide || 0,
+                                                        skills.tacklingScrabble || 0
+                                                    ],
+                                                    fill: true,
+                                                    backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                                                    borderColor: 'rgb(16, 185, 129)',
+                                                    pointBackgroundColor: 'rgb(16, 185, 129)',
+                                                    pointBorderColor: '#fff',
+                                                    pointHoverBackgroundColor: '#fff',
+                                                    pointHoverBorderColor: 'rgb(16, 185, 129)'
+                                                }]
+                                            },
+                                            options: {
+                                                elements: {
+                                                    line: {
+                                                        borderWidth: 3
+                                                    }
+                                                },
+                                                scales: {
+                                                    r: {
+                                                        angleLines: {
+                                                            display: true
+                                                        },
+                                                        suggestedMin: 0,
+                                                        suggestedMax: 5
+                                                    }
+                                                }
+                                            }
+                                        });
+
+                                        // Kicking Skills Chart
+                                        new Chart(document.getElementById('kickingSkillsChart'), {
+                                            type: 'radar',
+                                            data: {
+                                                labels: ['Drop Kick', 'Punt Kick', 'Grubber Kick', 'Goal Kick'],
+                                                datasets: [{
+                                                    label: 'Kicking Skills',
+                                                    data: [
+                                                        skills.kickingDrop || 0,
+                                                        skills.kickingPunt || 0,
+                                                        skills.kickingGrubber || 0,
+                                                        skills.kickingGoal || 0
+                                                    ],
+                                                    fill: true,
+                                                    backgroundColor: 'rgba(244, 63, 94, 0.2)',
+                                                    borderColor: 'rgb(244, 63, 94)',
+                                                    pointBackgroundColor: 'rgb(244, 63, 94)',
+                                                    pointBorderColor: '#fff',
+                                                    pointHoverBackgroundColor: '#fff',
+                                                    pointHoverBorderColor: 'rgb(244, 63, 94)'
+                                                }]
+                                            },
+                                            options: {
+                                                elements: {
+                                                    line: {
+                                                        borderWidth: 3
+                                                    }
+                                                },
+                                                scales: {
+                                                    r: {
+                                                        angleLines: {
+                                                            display: true
+                                                        },
+                                                        suggestedMin: 0,
+                                                        suggestedMax: 5
+                                                    }
+                                                }
+                                            }
+                                        });
+                                    }
+                                });
+                            });
+                        }, 100);
+                    }
+
+                    Swal.fire({
+                        title: 'Member Details',
+                        html: `
+                            <div class="text-left">
+                                <div class="flex items-center mb-4">
+                                    <img src="${member.avatar || 'https://ai-public.mastergo.com/ai/img_res/9e210ea163e64783ea0cbead8df346d3.jpg'}" class="h-16 w-16 rounded-full">
+                                    <div class="ml-4">
+                                        <h3 class="text-xl font-medium">${member.name}</h3>
+                                        <p class="text-sm text-gray-500">${member.roleName}</p>
+                                    </div>
+                                </div>
+                                <div class="grid ${member.roleName === 'Player Member' ? 'grid-cols-4' : 'grid-cols-2'} gap-4">
+                                    <div>
+                                        <p class="text-sm text-gray-500">Username</p>
+                                        <p class="text-sm font-medium">${member.userName}</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm text-gray-500">Date of Birth</p>
+                                        <p class="text-sm font-medium">${member.dateOfBirth || 'Not Set'}</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm text-gray-500">SRU Number</p>
+                                        <p class="text-sm font-medium">${member.sruNumber || 'Not Set'}</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm text-gray-500">Email</p>
+                                        <p class="text-sm font-medium">${member.email || 'Not Set'}</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm text-gray-500">Tel Number</p>
+                                        <p class="text-sm font-medium">${member.telNumber || 'Not Set'}</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm text-gray-500">Mobile</p>
+                                        <p class="text-sm font-medium">${member.mobileNumber || 'Not Set'}</p>
+                                    </div>
+                                    <div class="col-span-2">
+                                        <p class="text-sm text-gray-500">Address</p>
+                                        <p class="text-sm font-medium">${member.address || 'Not Set'}</p>
+                                    </div>
+                                </div>
+                                ${playerInfoHtml}
+                            </div>
+                        `,
+                        width: modalWidth,
+                        heightAuto: member.roleName !== 'Player Member',
+                        height: member.roleName === 'Player Member' ? 700 : undefined,
+                        showCloseButton: true,
+                        showConfirmButton: false,
+                        customClass: {
+                            popup: 'swal2-custom-popup',
+                            htmlContainer: member.roleName === 'Player Member' ? 'overflow-hidden' : ''
+                        }
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Load Failed',
+                        text: response.msg || 'Failed to get member details',
+                        customClass: {
+                            popup: 'swal2-custom-popup'
+                        }
+                    });
+                }
+            },
+            error: function(xhr, status, error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Load Failed',
+                    text: 'Error occurred while loading member details',
+                    customClass: {
+                        popup: 'swal2-custom-popup'
+                    }
+                });
+            }
+        });
+    };
+
+    initMemberList();
+})();
+</script> 

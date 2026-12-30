@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img">
+<title>Finn Hunt</title>
+<circle cx="80" cy="80" r="80" fill="#572034"/><path fill="#cc4c49" d="M4 104Q65 99 127 16A80 80 0 0 1 4 104Z"/>
+<circle cx="80" cy="80" r="71" fill="none" stroke="#ffd080" opacity=".65" stroke-width="2"/>
+<text x="80" y="100" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="56" font-weight="bold">FH</text>
+</svg>
